@@ -1,5 +1,7 @@
 # Admin web UI (ADR 0012): built once here, served by the gateway at /admin.
-FROM node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS admin-ui
+# The output is the same on every architecture, so it is built natively: npm can
+# hang when the arm64 image runs it under emulation.
+FROM --platform=$BUILDPLATFORM node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS admin-ui
 WORKDIR /ui
 COPY admin-ui/package.json admin-ui/package-lock.json ./
 RUN npm ci --no-audit --no-fund

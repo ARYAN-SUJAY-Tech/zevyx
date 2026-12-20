@@ -25,6 +25,7 @@ jobs:
   publish:
     needs: ci
     runs-on: ubuntu-24.04
+    timeout-minutes: 45   # a hung build must fail, not run for hours
     permissions:
       contents: write   # create the GitHub Release
       packages: write
