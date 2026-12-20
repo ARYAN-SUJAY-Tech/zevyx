@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ai-agent-security-gateway"
-version = "1.2.0"
+version = "1.2.1"
 description = "A tenant-aware, policy-enforcing gateway for AI agent tool execution."
 readme = "README.md"
 requires-python = ">=3.12,<3.14"

@@ -6,12 +6,12 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; media-src 'self'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
   <title>ZEVYX: the security gateway for AI agents</title>
   <meta name="description" content="ZEVYX is a self-hosted security gateway between AI agents and MCP tool servers. It checks every tool call, blocks tools that change after approval, and records every decision.">
-  <link rel="canonical" href="https://aryan-sujay-tech.github.io/AI_Agent_Security_Gateway/">
+  <link rel="canonical" href="https://aryan-sujay-tech.github.io/zevyx/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="ZEVYX: the security gateway for AI agents">
   <meta property="og:description" content="Decide what each AI agent may do with your tools, and see every attempt. Self-hosted, for any MCP client.">
-  <meta property="og:url" content="https://aryan-sujay-tech.github.io/AI_Agent_Security_Gateway/">
-  <meta property="og:image" content="https://aryan-sujay-tech.github.io/AI_Agent_Security_Gateway/social.png">
+  <meta property="og:url" content="https://aryan-sujay-tech.github.io/zevyx/">
+  <meta property="og:image" content="https://aryan-sujay-tech.github.io/zevyx/social.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#090b09" media="(prefers-color-scheme: dark)">
@@ -25,7 +25,7 @@
 <header>
   <div class="wrap">
     <a class="brand" href="#top"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 1h5v10h-5zM16 21h5v10h-5zM2 5h10v4H2zM2 23h10v4H2z"/><path class="pass" d="M2 14h28v4H2z"/></svg>ZEVYX</a>
-    <nav aria-label="Main"><a href="#how">How it works</a><a href="#try">Try it</a><a href="#plans">Plans</a><a href="https://github.com/ARYAN-SUJAY-Tech/AI_Agent_Security_Gateway">GitHub</a></nav>
+    <nav aria-label="Main"><a href="#how">How it works</a><a href="#try">Try it</a><a href="#plans">Plans</a><a href="https://github.com/ARYAN-SUJAY-Tech/zevyx">GitHub</a></nav>
     <button class="theme" type="button" hidden><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M9 1a8 8 0 0 1 0 16z"/></svg></button>
   </div>
 </header>
@@ -36,7 +36,7 @@
   <script src="type.js"></script>
   <div class="intro">
     <p>ZEVYX is a security gateway between your AI agents and their MCP tools. It checks each call against the rules you set, blocks tools that change after approval, and records every decision. You run it on your own servers.</p>
-    <div class="actions"><a class="button" href="#try">Run the demo</a><a class="button quiet" href="https://github.com/ARYAN-SUJAY-Tech/AI_Agent_Security_Gateway">View the source</a></div>
+    <div class="actions"><a class="button" href="#try">Run the demo</a><a class="button quiet" href="https://github.com/ARYAN-SUJAY-Tech/zevyx">View the source</a></div>
   </div>
 </div>
 
@@ -157,7 +157,7 @@ or a YouTube embed from https://www.youtube-nocookie.com/embed/VIDEO_ID -->
       <div><dt>Deployment</dt><dd>One server with Docker Compose and automatic HTTPS, or Kubernetes with the Helm chart.</dd></div>
       <div><dt>Releases</dt><dd>Images are signed with Sigstore and ship with a component list and build provenance.</dd></div>
     </dl>
-    <p class="after"><a href="https://github.com/ARYAN-SUJAY-Tech/AI_Agent_Security_Gateway/blob/main/docs/security-model.md">Read the security model</a><a href="https://github.com/ARYAN-SUJAY-Tech/AI_Agent_Security_Gateway/tree/main/docs/adr">Read the design decisions</a></p>
+    <p class="after"><a href="https://github.com/ARYAN-SUJAY-Tech/zevyx/blob/main/docs/security-model.md">Read the security model</a><a href="https://github.com/ARYAN-SUJAY-Tech/zevyx/tree/main/docs/adr">Read the design decisions</a></p>
   </div>
 </section>
 
@@ -169,7 +169,7 @@ or a YouTube embed from https://www.youtube-nocookie.com/embed/VIDEO_ID -->
     </div>
     <div class="term">
       <div class="term-bar">Terminal<button class="copy" type="button" data-copy="demo">Copy</button></div>
-      <pre id="demo" tabindex="0" aria-label="Commands to run the demo">curl -fsSLO https://raw.githubusercontent.com/ARYAN-SUJAY-Tech/AI_Agent_Security_Gateway/main/compose.demo.yaml
+      <pre id="demo" tabindex="0" aria-label="Commands to run the demo">curl -fsSLO https://raw.githubusercontent.com/ARYAN-SUJAY-Tech/zevyx/main/compose.demo.yaml
 docker compose -f compose.demo.yaml run --rm demo</pre>
       <pre class="out" tabindex="0" aria-label="Example output"><b>The AI agent asks for two invoices</b>
   <span class="a">inv-1 allowed:</span> Invoice inv-1: total 120.00 EUR
@@ -181,7 +181,7 @@ docker compose -f compose.demo.yaml run --rm demo</pre>
       <pre class="out" tabindex="0" aria-label="Example output after the change">  <span class="w">Change detected:</span> the approved version is quarantined
   <span class="x">Even inv-1 is blocked now:</span> Tool is not available or permission was denied.</pre>
     </div>
-    <div class="after"><a class="button quiet" href="https://github.com/ARYAN-SUJAY-Tech/AI_Agent_Security_Gateway/blob/main/docs/getting-started.md">Set it up for real</a><p class="soft">A guided script installs it on a Linux server.</p></div>
+    <div class="after"><a class="button quiet" href="https://github.com/ARYAN-SUJAY-Tech/zevyx/blob/main/docs/getting-started.md">Set it up for real</a><p class="soft">A guided script installs it on a Linux server.</p></div>
   </div>
 </section>
 
@@ -211,7 +211,7 @@ docker compose -f compose.demo.yaml run --rm demo</pre>
       <div><dt>Does my data leave my servers?</dt><dd>ZEVYX sends nothing to us. It contacts only the tool servers you approve and the services you connect, such as your login provider or Vault.</dd></div>
       <div><dt>Which agents does it work with?</dt><dd>Any MCP client that supports Streamable HTTP and a bearer token. The console gives you ready-made code for Python, JSON configuration and Claude Code.</dd></div>
       <div><dt>Does it stop prompt injection?</dt><dd>No product can promise that an agent won't be tricked. The gateway limits the damage: a tricked agent still reaches only what you granted.</dd></div>
-      <div><dt>Is it open source?</dt><dd>The source is public, and you can read and change it. Business use in production needs a paid plan after the trial. <a href="https://github.com/ARYAN-SUJAY-Tech/AI_Agent_Security_Gateway/blob/main/LICENSE">Read the license</a></dd></div>
+      <div><dt>Is it open source?</dt><dd>The source is public, and you can read and change it. Business use in production needs a paid plan after the trial. <a href="https://github.com/ARYAN-SUJAY-Tech/zevyx/blob/main/LICENSE">Read the license</a></dd></div>
     </dl>
   </div>
 </section>
@@ -221,7 +221,7 @@ docker compose -f compose.demo.yaml run --rm demo</pre>
   <svg class="bars" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true"><path fill="#232923" d="M0 68h3v28h-3z"/><path fill="#232923" d="M7 14h2v82h-2z"/><path fill="#232923" d="M18 14h2v82h-2z"/><path fill="#232923" d="M24 36h5v60h-5z"/><path fill="#232923" d="M33 36h9v60h-9z"/><path fill="#232923" d="M51 68h2v28h-2z"/><path fill="#232923" d="M62 14h2v82h-2z"/><path fill="#232923" d="M68 78h2v18h-2z"/><path fill="#232923" d="M74 36h3v60h-3z"/><path fill="#232923" d="M81 52h9v44h-9z"/><path fill="#232923" d="M99 78h2v18h-2z"/><path fill="#232923" d="M110 52h2v44h-2z"/><path fill="#232923" d="M121 14h2v82h-2z"/><path fill="#232923" d="M127 14h5v82h-5z"/><path fill="#ff5a4d" d="M138 14h5v82h-5z"/><path fill="#2fd67b" d="M149 68h3v28h-3z"/><path fill="#232923" d="M161 78h2v18h-2z"/><path fill="#232923" d="M172 52h5v44h-5z"/><path fill="#232923" d="M183 78h9v18h-9z"/><path fill="#232923" d="M198 52h2v44h-2z"/><path fill="#f7c51e" d="M206 78h5v18h-5z"/><path fill="#2fd67b" d="M215 14h9v82h-9z"/><path fill="#232923" d="M230 52h3v44h-3z"/><path fill="#2fd67b" d="M242 78h5v18h-5z"/><path fill="#232923" d="M253 78h5v18h-5z"/><path fill="#f7c51e" d="M267 14h3v82h-3z"/><path fill="#2fd67b" d="M276 36h3v60h-3z"/><path fill="#232923" d="M285 36h2v60h-2z"/><path fill="#232923" d="M296 36h2v60h-2z"/><path fill="#232923" d="M304 68h2v28h-2z"/><path fill="#232923" d="M312 68h2v28h-2z"/><path fill="#2fd67b" d="M323 68h3v28h-3z"/><path fill="#f7c51e" d="M335 36h3v60h-3z"/><path fill="#232923" d="M347 68h5v28h-5z"/><path fill="#232923" d="M356 68h2v28h-2z"/><path fill="#232923" d="M362 14h5v82h-5z"/><path fill="#232923" d="M373 68h2v28h-2z"/><path fill="#232923" d="M381 14h9v82h-9z"/><path fill="#ff5a4d" d="M394 14h14v82h-14z"/><path fill="#232923" d="M417 78h14v18h-14z"/><path fill="#232923" d="M440 36h9v60h-9z"/><path fill="#232923" d="M455 36h2v60h-2z"/><path fill="#f7c51e" d="M461 78h2v18h-2z"/><path fill="#232923" d="M469 78h2v18h-2z"/><path fill="#232923" d="M475 78h2v18h-2z"/><path fill="#232923" d="M486 52h2v44h-2z"/><path fill="#232923" d="M492 14h2v82h-2z"/><path fill="#232923" d="M503 52h3v44h-3z"/><path fill="#2fd67b" d="M512 78h2v18h-2z"/><path fill="#232923" d="M520 36h5v60h-5z"/><path fill="#232923" d="M529 52h2v44h-2z"/><path fill="#232923" d="M537 68h14v28h-14z"/><path fill="#232923" d="M555 52h9v44h-9z"/><path fill="#232923" d="M573 14h2v82h-2z"/><path fill="#232923" d="M584 52h2v44h-2z"/><path fill="#232923" d="M590 68h3v28h-3z"/><path fill="#232923" d="M602 68h3v28h-3z"/><path fill="#232923" d="M609 36h2v60h-2z"/><path fill="#232923" d="M615 14h2v82h-2z"/><path fill="#2fd67b" d="M626 78h2v18h-2z"/><path fill="#232923" d="M634 68h3v28h-3z"/><path fill="#f7c51e" d="M643 52h5v44h-5z"/><path fill="#232923" d="M654 68h2v28h-2z"/><path fill="#232923" d="M662 52h2v44h-2z"/><path fill="#232923" d="M673 78h9v18h-9z"/><path fill="#2fd67b" d="M691 78h3v18h-3z"/><path fill="#232923" d="M698 68h5v28h-5z"/><path fill="#232923" d="M707 52h5v44h-5z"/><path fill="#232923" d="M721 36h5v60h-5z"/><path fill="#232923" d="M730 68h14v28h-14z"/><path fill="#232923" d="M748 68h2v28h-2z"/><path fill="#232923" d="M756 68h14v28h-14z"/><path fill="#232923" d="M779 52h5v44h-5z"/><path fill="#232923" d="M793 78h2v18h-2z"/><path fill="#232923" d="M804 78h14v18h-14z"/><path fill="#2fd67b" d="M822 68h5v28h-5z"/><path fill="#232923" d="M831 52h2v44h-2z"/><path fill="#232923" d="M842 14h2v82h-2z"/><path fill="#232923" d="M853 68h5v28h-5z"/><path fill="#232923" d="M867 36h3v60h-3z"/><path fill="#232923" d="M879 14h5v82h-5z"/><path fill="#232923" d="M888 14h9v82h-9z"/><path fill="#232923" d="M903 14h2v82h-2z"/><path fill="#232923" d="M909 68h2v28h-2z"/><path fill="#232923" d="M920 14h2v82h-2z"/><path fill="#232923" d="M931 14h9v82h-9z"/><path fill="#232923" d="M944 78h9v18h-9z"/><path fill="#232923" d="M959 78h2v18h-2z"/><path fill="#232923" d="M970 78h2v18h-2z"/><path fill="#232923" d="M981 14h9v82h-9z"/><path fill="#232923" d="M999 36h3v60h-3z"/><path fill="#232923" d="M1008 68h9v28h-9z"/><path fill="#2fd67b" d="M1023 68h9v28h-9z"/><path fill="#232923" d="M1036 78h5v18h-5z"/><path fill="#232923" d="M1047 68h2v28h-2z"/><path fill="#2fd67b" d="M1053 52h14v44h-14z"/><path fill="#232923" d="M1071 52h14v44h-14z"/><path fill="#232923" d="M1089 68h5v28h-5z"/><path fill="#232923" d="M1098 36h5v60h-5z"/><path fill="#232923" d="M1112 68h2v28h-2z"/><path fill="#232923" d="M1123 52h5v44h-5z"/><path fill="#232923" d="M1134 78h3v18h-3z"/><path fill="#232923" d="M1141 14h3v82h-3z"/><path fill="#232923" d="M1153 36h2v60h-2z"/><path fill="#f7c51e" d="M1164 14h3v82h-3z"/><path fill="#232923" d="M1171 78h2v18h-2z"/><path fill="#232923" d="M1179 68h2v28h-2z"/><path fill="#232923" d="M1185 52h5v44h-5z"/><path fill="#232923" d="M1199 14h9v82h-9z"/><path fill="#232923" d="M1214 52h2v44h-2z"/><path fill="#2fd67b" d="M1225 36h2v60h-2z"/><path fill="#2fd67b" d="M1233 78h2v18h-2z"/><path fill="#232923" d="M1239 68h9v28h-9z"/><path fill="#232923" d="M1252 78h5v18h-5z"/><path fill="#232923" d="M1266 52h5v44h-5z"/><path fill="#ff5a4d" d="M1275 68h9v28h-9z"/><path fill="#232923" d="M1288 78h3v18h-3z"/><path fill="#232923" d="M1297 52h14v44h-14z"/><path fill="#232923" d="M1315 36h3v60h-3z"/><path fill="#2fd67b" d="M1322 52h3v44h-3z"/><path fill="#232923" d="M1331 78h2v18h-2z"/><path fill="#232923" d="M1342 68h9v28h-9z"/><path fill="#232923" d="M1355 78h5v18h-5z"/><path fill="#232923" d="M1369 36h5v60h-5z"/><path fill="#232923" d="M1380 52h9v44h-9z"/><path fill="#2fd67b" d="M1393 68h3v28h-3z"/><path fill="#232923" d="M1405 68h14v28h-14z"/><path fill="#232923" d="M1425 68h2v28h-2z"/><path fill="#232923" d="M1436 52h14v44h-14z"/></svg>
   <div class="wrap">
     <span>© 2026 Aryan Sujay</span>
-    <a href="https://github.com/ARYAN-SUJAY-Tech/AI_Agent_Security_Gateway/tree/main/docs">Documentation</a><a href="https://github.com/ARYAN-SUJAY-Tech/AI_Agent_Security_Gateway/releases">Releases</a><a href="https://github.com/ARYAN-SUJAY-Tech/AI_Agent_Security_Gateway/blob/main/SECURITY.md">Report a vulnerability</a><a href="mailto:aryan.sujay.office@gmail.com">Contact</a>
+    <a href="https://github.com/ARYAN-SUJAY-Tech/zevyx/tree/main/docs">Documentation</a><a href="https://github.com/ARYAN-SUJAY-Tech/zevyx/releases">Releases</a><a href="https://github.com/ARYAN-SUJAY-Tech/zevyx/blob/main/SECURITY.md">Report a vulnerability</a><a href="mailto:aryan.sujay.office@gmail.com">Contact</a>
   </div>
 </footer>
 </body>

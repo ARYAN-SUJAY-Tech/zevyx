@@ -1,7 +1,7 @@
 # Values for the ZEVYX chart. See docs/deploy-kubernetes.md.
 
 image:
-  repository: ghcr.io/aryan-sujay-tech/ai_agent_security_gateway
+  repository: ghcr.io/aryan-sujay-tech/zevyx
   tag: ""            # defaults to the chart appVersion
   digest: ""         # set to pin an exact signed image (recommended)
   pullPolicy: IfNotPresent

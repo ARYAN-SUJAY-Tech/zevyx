@@ -37,10 +37,10 @@ def main() -> int:
             "packages"
         ][""]["version"],
         "compose.demo.yaml image": find(
-            r"ai_agent_security_gateway:([0-9.]+)", (ROOT / "compose.demo.yaml").read_text()
+            r"aryan-sujay-tech/zevyx:([0-9.]+)", (ROOT / "compose.demo.yaml").read_text()
         ),
         "setup.sh image": find(
-            r"ai_agent_security_gateway:([0-9.]+)", (ROOT / "setup.sh").read_text()
+            r"aryan-sujay-tech/zevyx:([0-9.]+)", (ROOT / "setup.sh").read_text()
         ),
         "CHANGELOG.md latest": find(
             r"^## \[(\d+\.\d+\.\d+)\]", (ROOT / "CHANGELOG.md").read_text()

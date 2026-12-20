@@ -1,6 +1,6 @@
 # ZEVYX
 
-[Website](https://aryan-sujay-tech.github.io/AI_Agent_Security_Gateway/) ·
+[Website](https://aryan-sujay-tech.github.io/zevyx/) ·
 [Try it](#try-it-in-a-few-minutes) · [Plans](#plans)
 
 **Control what your AI agents can do with your tools.** ZEVYX is a self-hosted
@@ -58,7 +58,7 @@ without tying you to an agent framework.
 You need only [Docker](https://docs.docker.com/get-started/get-docker/):
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/ARYAN-SUJAY-Tech/AI_Agent_Security_Gateway/main/compose.demo.yaml
+curl -fsSLO https://raw.githubusercontent.com/ARYAN-SUJAY-Tech/zevyx/main/compose.demo.yaml
 docker compose -f compose.demo.yaml run --rm demo
 ```
 
@@ -81,7 +81,7 @@ and email, then starts the gateway with HTTPS. You don't need an identity
 provider.
 
 ```bash
-git clone https://github.com/ARYAN-SUJAY-Tech/AI_Agent_Security_Gateway.git asg && cd asg
+git clone https://github.com/ARYAN-SUJAY-Tech/zevyx.git asg && cd asg
 ./setup.sh
 ```
 
@@ -116,8 +116,8 @@ async with http, Client(streamable_http_client("https://gateway.acme.example/mcp
 - Contributing: [Development notes](docs/development.md)
 - Release history: [CHANGELOG.md](CHANGELOG.md)
 
-Releases before 1.2.0 were called AI Agent Security Gateway. The repository,
-image, chart and setting names have not changed, so upgrades work as before.
+Releases before 1.2.0 were called AI Agent Security Gateway. The repository
+and image moved to the new name in 1.2.1; chart and setting names are unchanged.
 
 ## Plans
 

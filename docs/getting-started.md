@@ -34,7 +34,7 @@ You need:
 **Docker Compose** (any Linux server with Docker 24 or later):
 
 ```bash
-git clone https://github.com/ARYAN-SUJAY-Tech/AI_Agent_Security_Gateway.git asg && cd asg
+git clone https://github.com/ARYAN-SUJAY-Tech/zevyx.git asg && cd asg
 ./setup.sh
 ```
 

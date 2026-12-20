@@ -1,6 +1,6 @@
 # ADR 0014: The product is called ZEVYX
 
-- Status: Accepted
+- Status: Accepted; the repository and image names are superseded by [ADR 0016](0016-repository-and-image-name.md)
 - Date: 19 December 2026
 - Release: 1.2.0
 

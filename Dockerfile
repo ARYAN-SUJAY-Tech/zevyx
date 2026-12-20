@@ -20,8 +20,8 @@ RUN groupadd --system --gid 10001 asg \
 
 LABEL org.opencontainers.image.title="ZEVYX" \
       org.opencontainers.image.licenses="LicenseRef-ZEVYX-1.2" \
-      org.opencontainers.image.source="https://github.com/ARYAN-SUJAY-Tech/AI_Agent_Security_Gateway" \
-      org.opencontainers.image.documentation="https://github.com/ARYAN-SUJAY-Tech/AI_Agent_Security_Gateway/blob/main/docs/getting-started.md"
+      org.opencontainers.image.source="https://github.com/ARYAN-SUJAY-Tech/zevyx" \
+      org.opencontainers.image.documentation="https://github.com/ARYAN-SUJAY-Tech/zevyx/blob/main/docs/getting-started.md"
 COPY pyproject.toml README.md LICENSE constraints.txt ./
 COPY alembic.ini ./alembic.ini
 COPY backend ./backend

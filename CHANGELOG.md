@@ -4,6 +4,22 @@ All notable changes are listed here. Versions follow
 [Semantic Versioning](https://semver.org/). Each section is also the release
 note on GitHub.
 
+## [1.2.1] - 2026-12-20
+
+### Changed
+- **The repository and container image are now called `zevyx`** (ADR 0016).
+  - Repository: `https://github.com/ARYAN-SUJAY-Tech/zevyx`
+  - Image: `ghcr.io/aryan-sujay-tech/zevyx`
+  - Website: `https://aryan-sujay-tech.github.io/zevyx/`
+- The Helm chart, settings, metrics and credential prefixes keep their names.
+
+### Upgrading from 1.2.0
+- No database or settings changes, and no change in behavior.
+- If you set `ASG_IMAGE` in `.env`, or `image.repository` in your Helm values,
+  change it to the new image name. New releases are published only there.
+- If you verify signatures, use the new repository name for 1.2.1 and later
+  (see `SECURITY.md`).
+
 ## [1.2.0] - 2026-12-19
 
 The product is now called **ZEVYX**.

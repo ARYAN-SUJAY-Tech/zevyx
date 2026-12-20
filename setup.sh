@@ -9,7 +9,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-IMAGE="ghcr.io/aryan-sujay-tech/ai_agent_security_gateway:1.2.0"
+IMAGE="ghcr.io/aryan-sujay-tech/zevyx:1.2.1"
 start=yes
 case "${1:-}" in
   "") ;;

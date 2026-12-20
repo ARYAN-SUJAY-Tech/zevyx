@@ -45,7 +45,11 @@ Out of scope:
 Release images are signed with Sigstore cosign:
 
 ```bash
-cosign verify ghcr.io/aryan-sujay-tech/ai_agent_security_gateway@<digest> \
-  --certificate-identity-regexp 'https://github.com/ARYAN-SUJAY-Tech/AI_Agent_Security_Gateway/.github/workflows/release.yml@refs/tags/v.*' \
+cosign verify ghcr.io/aryan-sujay-tech/zevyx@<digest> \
+  --certificate-identity-regexp 'https://github.com/ARYAN-SUJAY-Tech/zevyx/.github/workflows/release.yml@refs/tags/v.*' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
+
+Releases up to 1.2.0 were published before the repository was renamed. For
+those, use `AI_Agent_Security_Gateway` instead of `zevyx` in the identity, and
+`ai_agent_security_gateway` in the image name.

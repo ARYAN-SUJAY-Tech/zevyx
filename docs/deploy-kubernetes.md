@@ -84,7 +84,7 @@ notes print the exact command.
 ## 3. Install
 
 ```bash
-helm install asg oci://ghcr.io/aryan-sujay-tech/charts/ai-agent-security-gateway --version 1.2.0 \
+helm install asg oci://ghcr.io/aryan-sujay-tech/charts/ai-agent-security-gateway --version 1.2.1 \
   -n asg -f values.yaml
 # or from a checkout: helm install asg deploy/helm/ai-agent-security-gateway -n asg -f values.yaml
 kubectl -n asg rollout status deploy/asg-asg
@@ -109,9 +109,11 @@ Every line of the egress check must read `PASS`. Readiness should report
 - **Verify a release image signature:**
 
   ```bash
-  cosign verify ghcr.io/aryan-sujay-tech/ai_agent_security_gateway@sha256:<digest> \
-    --certificate-identity-regexp 'https://github.com/ARYAN-SUJAY-Tech/AI_Agent_Security_Gateway/.github/workflows/release.yml@refs/tags/v.*' \
+  cosign verify ghcr.io/aryan-sujay-tech/zevyx@sha256:<digest> \
+    --certificate-identity-regexp 'https://github.com/ARYAN-SUJAY-Tech/zevyx/.github/workflows/release.yml@refs/tags/v.*' \
     --certificate-oidc-issuer https://token.actions.githubusercontent.com
   ```
+
+  Releases up to 1.2.0 use the old names: see [SECURITY.md](../SECURITY.md#verifying-a-release).
 
 Then continue with [getting-started.md](getting-started.md) from section 4.

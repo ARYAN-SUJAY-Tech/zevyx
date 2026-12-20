@@ -39,5 +39,6 @@ Milestone 8 upstream secrets and production connectivity:
 [ADR 0011](adr/0011-upstream-secrets-and-production-connectivity.md).
 Admin web console: [ADR 0012](adr/0012-admin-web-ui.md), and its reports:
 [ADR 0015](adr/0015-reports-from-the-audit-trail.md).
-Product name: [ADR 0014](adr/0014-product-name.md).
+Product name: [ADR 0014](adr/0014-product-name.md) and
+[ADR 0016](adr/0016-repository-and-image-name.md).
 Built-in administrator sign-in: [ADR 0013](adr/0013-built-in-admin-sign-in.md).
