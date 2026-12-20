@@ -181,7 +181,8 @@ Give orchestrators a grace period of at least 40 s.
   - Watch the audit trail for `admin.login_locked`.
 - **SIEM ingestion.** Poll
   `GET /api/v1/audit-events/export?since=<last checkpoint>&until=<now>`
-  (NDJSON, oldest first, window of 31 days or less, at most 200,000 rows).
+  (NDJSON, oldest first, window of 31 days or less, at most 200,000 rows). Add
+  `format=csv` for a table people can read.
   A final `{"truncated": true}` line means the window was too large: narrow
   it. Use an `auditor` account for the collector.
 - **Evaluation Vault** (`compose.vault.yaml`). `vault-init` unseals Vault and

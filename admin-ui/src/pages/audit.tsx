@@ -50,11 +50,11 @@ export function Audit() {
 
   const [since, setSince] = useState(() => new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10));
   const [exportError, setExportError] = useState<unknown>(null);
-  async function exportNdjson() {
+  async function exportEvents(format: "csv" | "ndjson") {
     setExportError(null);
     try {
       const start = new Date(`${since}T00:00:00Z`).toISOString();
-      await download(`/api/v1/audit-events/export?since=${encodeURIComponent(start)}`, `audit-${since}.ndjson`);
+      await download(`/api/v1/audit-events/export?format=${format}&since=${encodeURIComponent(start)}`, `audit-${since}.${format}`);
     } catch (failure) {
       setExportError(failure);
     }
@@ -93,9 +93,13 @@ export function Audit() {
             Export since
             <input type="date" value={since} onChange={(e) => setSince(e.target.value)} />
           </label>
-          <button type="button" onClick={exportNdjson}>
+          <button type="button" onClick={() => void exportEvents("csv")}>
+            Download CSV
+          </button>
+          <button type="button" onClick={() => void exportEvents("ndjson")}>
             Download NDJSON
           </button>
+          <span className="muted">CSV opens in a spreadsheet. NDJSON is for log systems.</span>
           <ErrorBanner error={exportError} />
         </div>
       )}

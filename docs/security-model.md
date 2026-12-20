@@ -844,6 +844,9 @@ pattern length.
 | Departed admin keeps access | Membership is checked on every request; disabling applies immediately | `test_invited_admin_can_sign_in_and_is_cut_off_when_disabled` |
 | Cross-tenant audit or team access | Organization-scoped queries; audit cursors signed and bound to organization and caller | `test_team_routes_are_tenant_scoped`, `test_audit_search_filters_and_paginates` |
 | Unbounded audit export | Window of 31 days or less, at most 200,000 rows, explicit truncation marker, `no-store` | `test_audit_export_streams_ndjson_for_a_bounded_window` |
+| Forged or edited license key | Ed25519 signature, fixed algorithm, issuer and audience, checked on every use; a missing state row never grants a trial | `test_forged_changed_or_foreign_keys_are_refused`, `test_a_missing_state_row_is_not_a_new_trial` |
+| Tenant changes or learns another tenant's plan use | Only an owner of every active organization may change the license; others see their own agents only | `test_one_tenant_cannot_manage_or_see_the_others` |
+| Formula injection through exported names | CSV cells that start like a formula are quoted | `test_csv_cells_never_run_as_formulas` |
 | Kubernetes egress bypass | NetworkPolicy: the gateway reaches only DNS, the proxy, the database and Vault; the proxy reaches only public addresses on approved ports | chart `networkpolicy.yaml`; CI `helm` job (kubeconform strict, Kubernetes 1.27 and 1.30) |
 | Tampered release image | Keyless cosign signature, SBOM and provenance attestations; chart pins by digest | `.github/workflows/release.yml` |
 

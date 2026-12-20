@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import __version__
+from app import __version__, licensing
 from app.auth.admin import get_admin_identity, get_admin_principal, require_admin_roles
 from app.auth.principals import AdminIdentity, AdminPrincipal
 from app.core.config import Settings, get_settings
@@ -243,8 +243,15 @@ async def activate_agent(
     )
     if active_credential is None:
         raise HTTPException(status_code=409, detail={"code": "ACTIVE_CREDENTIAL_REQUIRED"})
+    state = await licensing.load_state(session, lock=True)
+    limit = licensing.status_of(state).activation_limit
+    if limit is not None and await licensing.count_active_agents(session) >= limit:
+        raise HTTPException(status_code=409, detail={"code": "AGENT_LIMIT_REACHED", "limit": limit})
+    if state is not None and state.trial_started_at is None:
+        state.trial_started_at = datetime.now(UTC)
     agent.status = "active"
     agent.activated_at = datetime.now(UTC)
+    agent.license_priority_at = None
     agent.disabled_at = None
     _audit(session, request, principal, "agent.activated", agent_id=agent.id)
     await session.commit()

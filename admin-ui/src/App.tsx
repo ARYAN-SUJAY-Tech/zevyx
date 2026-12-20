@@ -4,9 +4,11 @@ import { NavLink, Outlet, RouterProvider, createBrowserRouter, useNavigate } fro
 import { useAuth } from "./auth";
 import { Logo, ThemeButton } from "./brand";
 import { ErrorBanner } from "./components";
+import { LicenseNotice, LicenseProvider, PlanLine } from "./license";
 import { LocalSignIn } from "./pages/signin";
 import { AgentDetail, Agents } from "./pages/agents";
 import { Audit } from "./pages/audit";
+import { LicensePage } from "./pages/license";
 import { Overview } from "./pages/overview";
 import { ProposalDetail, Proposals } from "./pages/proposals";
 import { Reports } from "./pages/reports";
@@ -61,7 +63,9 @@ function SignInGate() {
   }
   return (
     <SessionProvider>
-      <Layout />
+      <LicenseProvider>
+        <Layout />
+      </LicenseProvider>
     </SessionProvider>
   );
 }
@@ -84,7 +88,9 @@ function Layout() {
         <NavLink to="/reports">Reports</NavLink>
         <NavLink to="/audit">Audit</NavLink>
         {can.viewTeam(current.role) && <NavLink to="/team">Team</NavLink>}
+        <NavLink to="/license">License</NavLink>
         <p className="version">
+          <PlanLine />
           Version {me.gateway_version}
           {/* A plain link: the gateway never looks for updates by itself. */}
           <a href="https://github.com/ARYAN-SUJAY-Tech/zevyx/releases" target="_blank" rel="noopener noreferrer">
@@ -128,6 +134,7 @@ function Layout() {
           </button>
         </header>
         <main className="content">
+          <LicenseNotice />
           <Outlet />
         </main>
       </div>
@@ -153,6 +160,7 @@ const router = createBrowserRouter(
         { path: "agents/:id", element: <AgentDetail /> },
         { path: "reports", element: <Reports /> },
         { path: "audit", element: <Audit /> },
+        { path: "license", element: <LicensePage /> },
         { path: "team", element: <Team /> },
         { path: "*", element: <p>Not found.</p> },
       ],

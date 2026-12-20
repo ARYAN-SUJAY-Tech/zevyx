@@ -55,7 +55,10 @@ a guided walkthrough that exercises every step below and checks each result.
 | PATCH | `/api/v1/memberships/{id}` | owner; admin (operators and auditors only) | Change role, or disable; the last active owner is protected |
 | GET | `/api/v1/audit-events` | all | Search: `event_type` (a trailing `.` selects a family), `outcome`, `agent_id`, `tool_id`, `correlation_id`, `since`, `until`, `limit`, `cursor` |
 | GET | `/api/v1/audit-events/summary?since=…&until=…` | all | Counts for reports: allowed, blocked and held for review per UTC day (per hour up to 48 hours), by agent, tool and reason; window of 92 days or less |
-| GET | `/api/v1/audit-events/export?since=…&until=…` | owner, admin, auditor | NDJSON stream, oldest first, window of 31 days or less |
+| GET | `/api/v1/audit-events/export?since=…&until=…` | owner, admin, auditor | NDJSON stream, oldest first, window of 31 days or less. `format=csv` returns a readable table |
+| GET | `/api/v1/license` | any member | Plan, limit and this organization's paused agents |
+| PUT | `/api/v1/license` | owner of every organization | Install a license key |
+| POST | `/api/v1/agents/{id}/keep-running` | owner of every organization | Choose an agent to keep running above the limit |
 
 ## Walkthrough
 

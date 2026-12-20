@@ -12,6 +12,7 @@ from app.api.health import router as health_router
 from app.api.v1.audit import router as audit_router
 from app.api.v1.grants import router as grants_router
 from app.api.v1.identity import router as identity_router
+from app.api.v1.license import router as license_router
 from app.api.v1.local_login import router as local_login_router
 from app.api.v1.memberships import router as memberships_router
 from app.api.v1.tools import router as tools_router
@@ -76,6 +77,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(upstreams_router)
     application.include_router(tools_router)
     application.include_router(grants_router)
+    application.include_router(license_router)
     application.include_router(memberships_router)
     application.include_router(audit_router)
     from app.admin_ui import build_router as build_admin_ui_router

@@ -152,7 +152,7 @@ or a YouTube embed from https://www.youtube-nocookie.com/embed/VIDEO_ID -->
     <dl class="spec">
       <div><dt>Network</dt><dd>With Docker Compose or Helm, the gateway has no direct internet route. A separate proxy enforces the allowed addresses.</dd></div>
       <div><dt>Tool definitions</dt><dd>Each approved version is pinned by its SHA-256 digest. High-risk tools need a second person to approve them.</dd></div>
-      <div><dt>Audit</dt><dd>Append-only, with one ID linking the decision, the call and its result. Export as NDJSON to your log system.</dd></div>
+      <div><dt>Audit</dt><dd>Append-only, with one ID linking the decision, the call and its result. Export as CSV, or as NDJSON for your log system.</dd></div>
       <div><dt>Sign-in</dt><dd>Built-in accounts, or single sign-on through Okta, Entra ID, Auth0, Keycloak and other OpenID Connect providers.</dd></div>
       <div><dt>Deployment</dt><dd>One server with Docker Compose and automatic HTTPS, or Kubernetes with the Helm chart.</dd></div>
       <div><dt>Releases</dt><dd>Images are signed with Sigstore and ship with a component list and build provenance.</dd></div>
@@ -188,17 +188,17 @@ docker compose -f compose.demo.yaml run --rm demo</pre>
 <section id="plans" class="dark">
   <div class="wrap">
     <div class="split">
-      <h2>Free for personal use</h2>
-      <p class="soft">Businesses pay by the number of active agents. Every plan has every feature, and tool calls are never metered.</p>
+      <h2>Free for 30 days</h2>
+      <p class="soft">Then you pay by the number of active agents. Every plan has every feature, and tool calls are never metered.</p>
     </div>
     <ul class="plans">
-      <li><h3>Personal</h3><p class="price">$0<small>No time limit</small></p><p>Any number of agents, for personal projects, development and testing</p></li>
+      <li><h3>Personal</h3><p class="price">$0<small>No time limit</small></p><p>Up to 3 active agents, for non-commercial use</p></li>
       <li><h3>Starter</h3><p class="price">$29<small>per month</small></p><p>Up to 10 active agents</p></li>
       <li><h3>Growth</h3><p class="price">$99<small>per month</small></p><p>Up to 50 active agents</p></li>
-      <li><h3>Business</h3><p class="price">$299<small>per month and up</small></p><p>More than 50 agents, or several organizations</p></li>
+      <li><h3>Business</h3><p class="price">$299<small>per month and up</small></p><p>More than 50 agents, or running it for your clients</p></li>
     </ul>
     <div class="split terms">
-      <p class="soft">Businesses can run it in production free for 30 days, with no sign-up. These are launch prices, and early subscribers keep them.</p>
+      <p class="soft">The trial covers 50 agents and needs no sign-up. After it you have 14 days to add a license, then 3 agents keep running for personal use. These are launch prices, and early subscribers keep them.</p>
       <div><a class="button" href="mailto:aryan.sujay.office@gmail.com?subject=ZEVYX%20plan">Email to subscribe</a><p class="soft">aryan.sujay.office@gmail.com</p></div>
     </div>
   </div>
@@ -211,7 +211,8 @@ docker compose -f compose.demo.yaml run --rm demo</pre>
       <div><dt>Does my data leave my servers?</dt><dd>ZEVYX sends nothing to us. It contacts only the tool servers you approve and the services you connect, such as your login provider or Vault.</dd></div>
       <div><dt>Which agents does it work with?</dt><dd>Any MCP client that supports Streamable HTTP and a bearer token. The console gives you ready-made code for Python, JSON configuration and Claude Code.</dd></div>
       <div><dt>Does it stop prompt injection?</dt><dd>No product can promise that an agent won't be tricked. The gateway limits the damage: a tricked agent still reaches only what you granted.</dd></div>
-      <div><dt>Is it open source?</dt><dd>The source is public, and you can read and change it. Business use in production needs a paid plan after the trial. <a href="https://github.com/ARYAN-SUJAY-Tech/zevyx/blob/main/LICENSE">Read the license</a></dd></div>
+      <div><dt>How do you check my license?</dt><dd>We don't. You paste a license key into the console, and ZEVYX checks it on your own server. We never see your number of agents.</dd></div>
+      <div><dt>Is it open source?</dt><dd>The source is public, and you can read and change it. Business use in production needs a paid plan after the trial, and the license does not allow removing the agent limit. <a href="https://github.com/ARYAN-SUJAY-Tech/zevyx/blob/main/LICENSE">Read the license</a></dd></div>
     </dl>
   </div>
 </section>

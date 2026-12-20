@@ -1,5 +1,5 @@
 ZEVYX License
-Version 1.2
+Version 1.3
 
 Copyright (c) 2026 Aryan Sujay (the "Licensor"). All rights reserved
 except as granted below.
@@ -20,6 +20,9 @@ except as granted below.
    active, counted across all of Your installations in Commercial Production
    Use.
 
+   "License Key" means a key issued by the Licensor that states a licensee, a
+   plan, a number of Active Agents and an end date.
+
    "Non-Production Use" means evaluation, development, testing, staging,
    demonstration, training and research, where the Software does not
    process live business traffic.
@@ -39,14 +42,17 @@ except as granted below.
    non-exclusive, non-transferable, royalty-free license to use, copy and
    modify the Software:
 
-   (a) for Non-Production Use, without limit;
+   (a) for Non-Production Use, within the agent limit that applies to the
+       installation under section 3(c);
 
-   (b) for Personal Use, without limit; and
+   (b) for Personal Use, with up to three (3) Active Agents; and
 
    (c) for Commercial Production Use during one trial period of thirty (30)
        consecutive days, which starts on the first day You, including any of
        Your affiliates, make any Commercial Production Use of the Software.
-       A new version or a new installation does not start a new trial.
+       A new version or a new installation does not start a new trial. For
+       fourteen (14) days after the trial You may keep using the agents that
+       are already active while You arrange a commercial license.
 
 3. Conditions
 
@@ -60,8 +66,19 @@ except as granted below.
        distribute the Software, modified or not, only under this license, and
        only for uses this license allows.
 
-   (c) Limits. You may not remove, disable or work around any license or
-       usage-limit notice in the Software.
+   (c) Agent limits. The Software limits the number of Active Agents. It
+       allows up to 50 during its trial period, the number stated in a valid
+       License Key, and up to three (3) otherwise. When a trial or a License
+       Key ends, the Software gives 14 days' notice and then refuses requests
+       from agents above the limit until a valid License Key is installed. It
+       does not delete Your data, and it does not send the Licensor any
+       information. You may not remove, disable or work around the limits, the
+       License Key check or the license notices, including in a modified
+       version.
+
+   (d) License Keys. A License Key is for the licensee named in it, and covers
+       that licensee's production and non-production installations. You may not
+       share it with, or use one issued to, anyone else.
 
 4. Commercial license
 
@@ -70,7 +87,9 @@ except as granted below.
    plans and prices are listed in the README file of the Software; the number
    of Active Agents determines the plan. To obtain a license, contact the
    Licensor at aryan.sujay.office@gmail.com. A commercial license replaces
-   sections 2 and 3 to the extent its written terms say so.
+   sections 2 and 3 to the extent its written terms say so. Operating the
+   Software for Your own customers needs the written agreement described in
+   section 3(a), which the Business plan can include.
 
 5. Third-party components
 
@@ -101,7 +120,7 @@ except as granted below.
 
 9. Earlier versions
 
-   Versions of the Software published under Version 1.0 or 1.1 of this license
+   Versions of the Software published under an earlier version of this license
    stay available under that version's terms. This version applies to release
-   1.2.0 and later. It changes the name of the Software; the other terms are
-   the same as in Version 1.1.
+   1.3.0 and later. It adds License Keys and agent limits, and limits free
+   Personal Use to three Active Agents.

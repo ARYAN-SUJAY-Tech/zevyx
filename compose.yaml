@@ -13,7 +13,7 @@ x-hardening: &hardening
     - no-new-privileges:true
 
 # The gateway image. By default it is built from this checkout. To run a
-# published release instead, set ASG_IMAGE (e.g. ghcr.io/aryan-sujay-tech/zevyx:1.2.2,
+# published release instead, set ASG_IMAGE (e.g. ghcr.io/aryan-sujay-tech/zevyx:1.3.0,
 # or pin @sha256:<digest>) and start with: docker compose pull && docker compose up -d --no-build
 x-gateway-image: &gateway-image
   image: ${ASG_IMAGE:-ai-agent-security-gateway:local}

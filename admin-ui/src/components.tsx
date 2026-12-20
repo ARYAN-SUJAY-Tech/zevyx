@@ -20,7 +20,7 @@ export function Json({ value }: { value: unknown }) {
 const TONES: Record<string, string> = {
   active: "good", success: "good", approved: "info", accepted: "info", proposed: "info",
   pending: "warn", disabled: "muted", deprecated: "muted", denied: "bad", failure: "bad",
-  error: "bad", unknown: "warn", revoked: "bad", rejected: "bad", quarantined: "bad",
+  error: "bad", unknown: "warn", revoked: "bad", rejected: "bad", quarantined: "bad", paused: "bad",
 };
 
 export function Badge({ value }: { value: string | null | undefined }) {
@@ -42,8 +42,10 @@ export function Reason({ code }: { code: string | null | undefined }) {
 
 export function ErrorBanner({ error }: { error: unknown }) {
   if (!error) return null;
-  const message =
-    error instanceof ApiError ? error.message : error instanceof Error ? error.message : "Something went wrong";
+  const explained = error instanceof ApiError ? explainReason(error.code) : null;
+  const message = explained
+    ? `${explained}.`
+    : error instanceof ApiError ? error.message : error instanceof Error ? error.message : "Something went wrong";
   return (
     <p className="error" role="alert">
       {message}

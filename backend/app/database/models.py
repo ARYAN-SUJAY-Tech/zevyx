@@ -18,6 +18,7 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     Index,
     Integer,
+    SmallInteger,
     String,
     Text,
     UniqueConstraint,
@@ -193,6 +194,20 @@ class Agent(Base):
     activated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     disabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Set when an owner chooses this agent to keep running above the plan's limit.
+    license_priority_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class LicenseState(Base):
+    """The installation's license key and trial start: exactly one row (ADR 0017)."""
+
+    __tablename__ = "license_state"
+    __table_args__ = (CheckConstraint("id = 1", name="ck_license_state_single_row"),)
+
+    id: Mapped[int] = mapped_column(SmallInteger, primary_key=True, autoincrement=False)
+    trial_started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    license_key: Mapped[str | None] = mapped_column(Text)
+    license_installed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class AgentCredential(Base):

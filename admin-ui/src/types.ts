@@ -196,3 +196,21 @@ export interface Summary {
   executions: Record<string, number>;
   changes: Record<string, number>;
 }
+
+export interface License {
+  mode: "trial" | "licensed" | "notice" | "personal";
+  customer: string | null;
+  plan: string | null;
+  license_id: string | null;
+  /** Agents that keep running; null means no limit. */
+  agent_limit: number | null;
+  activation_limit: number | null;
+  personal_limit: number;
+  ends_at: string | null;
+  pauses_at: string | null;
+  active_agents: number;
+  /** Only for someone who owns every organization. */
+  installation_active_agents: number | null;
+  paused_agents: { id: string; name: string }[];
+  can_manage: boolean;
+}

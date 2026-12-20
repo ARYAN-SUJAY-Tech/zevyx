@@ -10,7 +10,7 @@
 name: asg-demo
 
 x-gateway: &gateway
-  image: ${ASG_IMAGE:-ghcr.io/aryan-sujay-tech/zevyx:1.2.2}
+  image: ${ASG_IMAGE:-ghcr.io/aryan-sujay-tech/zevyx:1.3.0}
   security_opt: ["no-new-privileges:true"]
   read_only: true
   tmpfs: ["/tmp:size=16m,noexec,nosuid,nodev"]

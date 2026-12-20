@@ -18,6 +18,7 @@ from typing import cast
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import licensing
 from app.auth.principals import AgentPrincipal
 from app.authorization.engine import (
     AuthorizationRequest,
@@ -101,6 +102,21 @@ async def authorize_tool_operation(
             resource_id=resource_id,
             resource_namespace=resource_namespace,
             reason_override="PRINCIPAL_INACTIVE_OR_CREDENTIAL_INVALID",
+        )
+
+    if await licensing.is_agent_paused(session, principal.agent_id, now):
+        return await _audit_result(
+            session,
+            principal=principal,
+            result=_deny(
+                principal.organization_id, principal.agent_id, now, resource_id, resource_namespace
+            ),
+            correlation_id=correlation,
+            request_id=request_id,
+            tool_id=tool_id,
+            resource_id=resource_id,
+            resource_namespace=resource_namespace,
+            reason_override=licensing.PAUSED_REASON,
         )
 
     evaluation = await evaluate_tool_operation(
@@ -396,6 +412,8 @@ async def discoverable_tool_ids(
     if not candidates:
         return set()
     now = datetime.now(UTC)
+    if await licensing.is_agent_paused(session, principal.agent_id, now):
+        return set()
     tool_ids = {candidate.tool_id for candidate in candidates}
 
     requirement_rows = await session.execute(

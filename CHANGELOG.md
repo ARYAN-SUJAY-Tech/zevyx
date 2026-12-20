@@ -4,13 +4,36 @@ All notable changes are listed here. Versions follow
 [Semantic Versioning](https://semver.org/). Each section is also the release
 note on GitHub.
 
-## [Unreleased]
+## [1.3.0] - 2026-12-20
+
+### Changed
+- **The number of active agents is now limited by your plan** (ADR 0017). The
+  trial allows 50 agents for 30 days, and a license key allows what your plan
+  states. Without a license, 3 agents keep running for personal,
+  non-commercial use.
+- When a trial or license ends, you get 14 days' notice. Then agents above the
+  limit are paused: their calls are refused and audited. Nothing is deleted.
+- License version 1.3: personal use is free for up to 3 active agents. Prices
+  are unchanged, and any plan may have several of your own organizations.
 
 ### Added
+- **License page** in the console: see your plan, paste a license key, and choose
+  which agents keep running. `python -m app.cli.license` does the same on the
+  server. Keys are checked on your server, and nothing is sent to us.
+- **Download CSV** on the Audit page: one readable table with agent and tool
+  names and an explanation of each refusal. NDJSON stays for log systems.
 - The console shows the version you run, with a link to the latest release. The
   gateway still never contacts us or checks for updates by itself.
 - [Upgrade guide](docs/upgrading.md): backing up, upgrading and going back a
   version with Docker Compose.
+
+### Upgrading from 1.2
+- **Back up the database first.** Migration `0012_license_state` adds a table and
+  a column. To go back to 1.2, restore the backup.
+- If you already have active agents, a full 30-day trial starts when you
+  upgrade. No agent is paused by the upgrade itself.
+- `POST /agents/{id}/activate` can now answer `409 AGENT_LIMIT_REACHED`, and the
+  tool dry run also returns `agent_paused`.
 
 ## [1.2.2] - 2026-12-20
 

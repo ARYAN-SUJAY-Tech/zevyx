@@ -53,6 +53,7 @@ from app.governance.lifecycle import (
     revoke_version,
     tool_snapshot,
 )
+from app.licensing import is_agent_paused
 from app.mcp_gateway.resources import (
     ResourceResolutionError,
     resolve_operation,
@@ -610,6 +611,7 @@ async def dry_run(
         "tool_status": tool.status,
         "upstream_status": upstream_status,
         "agent_status": agent.status,
+        "agent_paused": await is_agent_paused(session, agent.id),
         "arguments_valid": True,
         "argument_error": None,
         "operation": None,
@@ -664,6 +666,7 @@ async def dry_run(
         decision.allowed
         and result["arguments_valid"]
         and agent.status == "active"
+        and not result["agent_paused"]
         and tool.status == "active"
         and upstream_status == "active"
         and version.state == "active"

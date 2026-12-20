@@ -4,11 +4,14 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Badge, Empty, ErrorBanner, ReasonAction, Section, Time, useLoad } from "../components";
 import { ConnectGuide } from "../connect";
 import { can } from "../roles";
+import { useLicense } from "../license";
 import { useSession } from "../session";
 import type { Agent, AgentCredential, Grant, IssuedCredential } from "../types";
 
 export function Agents() {
   const { call, current } = useSession();
+  const { license } = useLicense();
+  const paused = new Set(license?.paused_agents.map((agent) => agent.id));
   const navigate = useNavigate();
   const { data, error } = useLoad(
     async () => (await call<{ items: Agent[] }>("GET", "/api/v1/agents?limit=200")).data.items,
@@ -55,7 +58,7 @@ export function Agents() {
                   <Link to={`/agents/${agent.id}`}>{agent.name}</Link>
                 </td>
                 <td>
-                  <Badge value={agent.status} />
+                  {paused.has(agent.id) ? <Badge value="paused" /> : <Badge value={agent.status} />}
                 </td>
                 <td>
                   <Time value={agent.created_at} />
@@ -90,6 +93,8 @@ export function Agents() {
 export function AgentDetail() {
   const { id = "" } = useParams();
   const { call, current } = useSession();
+  const { license, reload: reloadLicense } = useLicense();
+  const paused = license?.paused_agents.some((agent) => agent.id === id) ?? false;
   const { data, error, reload } = useLoad(async () => {
     const [agent, grants] = await Promise.all([
       call<Agent>("GET", `/api/v1/agents/${id}`),
@@ -114,6 +119,7 @@ export function AgentDetail() {
     try {
       await call("POST", path, { body });
       reload();
+      reloadLicense();
     } catch (failure) {
       setActionError(failure);
     }
@@ -125,7 +131,7 @@ export function AgentDetail() {
         <Link to="/agents">Agents</Link> /
       </p>
       <h1>
-        {agent.name} <Badge value={agent.status} />
+        {agent.name} <Badge value={paused ? "paused" : agent.status} />
       </h1>
       {agent.description && <p>{agent.description}</p>}
       <ErrorBanner error={actionError} />

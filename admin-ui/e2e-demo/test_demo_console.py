@@ -124,3 +124,26 @@ def test_audit_explains_the_blocked_call_in_plain_language(page: Page) -> None:
     row = page.get_by_role("row").filter(has_text="RESOURCE_SCOPE_MISMATCH").first
     expect(row).to_contain_text("Blocked: this agent's grant does not cover this item")
     expect(row).to_contain_text("denied")
+
+
+def test_license_page_shows_the_trial_and_refuses_a_bad_key(page: Page) -> None:
+    sign_in(page, "demo@example.com", "demo-gateway")
+    expect(page.get_by_text(re.compile(r"Trial: \d+ days left"))).to_be_in_viewport()
+    page.get_by_role("link", name="License", exact=True).click()
+    expect(page.get_by_test_id("usage")).to_contain_text("(limit: 50)")
+    page.get_by_label("License key").fill("zevyx-not-a-real-key")
+    page.get_by_role("button", name="Install license").click()
+    expect(page.get_by_role("alert")).to_contain_text("not a valid ZEVYX license key")
+    expect(page.get_by_role("link", name="Write an email")).to_have_attribute(
+        "href", re.compile("^mailto:")
+    )
+
+
+def test_audit_downloads_as_a_readable_table(page: Page) -> None:
+    sign_in(page, "demo@example.com", "demo-gateway")
+    page.get_by_role("link", name="Audit", exact=True).click()
+    with page.expect_download() as download:
+        page.get_by_role("button", name="Download CSV").click()
+    text = download.value.path().read_text(encoding="utf-8-sig")
+    assert text.startswith("time_utc,event,result,explanation,")
+    assert "billing-assistant" in text and "this agent's grant does not cover this item" in text

@@ -32,13 +32,13 @@ gateway is unavailable for a short time while it restarts.
 2. **Get the new release's files**, with the version you want:
 
    ```bash
-   git fetch --tags && git checkout v1.2.2
+   git fetch --tags && git checkout v1.3.0
    ```
 
 3. **Set the same version** at the end of `ASG_IMAGE` in `.env`:
 
    ```
-   ASG_IMAGE=ghcr.io/aryan-sujay-tech/zevyx:1.2.2
+   ASG_IMAGE=ghcr.io/aryan-sujay-tech/zevyx:1.3.0
    ```
 
 4. **Start it.** Database changes are applied before the gateway starts.

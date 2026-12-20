@@ -4,6 +4,7 @@ import { Logo } from "../brand";
 import { DecisionsChart, Legend, RankedTable } from "../charts";
 import { Empty, ErrorBanner, Reason, Section, useLoad } from "../components";
 import { RANGES, RESULTS, bucketLabel, momentLabel, rangeStart, share, toCsv, total } from "../report";
+import { useLicense } from "../license";
 import { useSession } from "../session";
 import type { Summary } from "../types";
 
@@ -46,6 +47,7 @@ function Counted({ rows }: { rows: [string, number][] }) {
 }
 
 export function Reports() {
+  const { license } = useLicense();
   const { call, current } = useSession();
   const [params, setParams] = useSearchParams();
   const range = RANGES.find((option) => option.id === params.get("days")) ?? RANGES[1];
@@ -73,6 +75,11 @@ export function Reports() {
               <span className="print-only">{current.organization.name}. </span>
               {bucketLabel(data.since, data.bucket, true)} to {momentLabel(data.until)}.
               Counted from the audit trail.
+            </p>
+          )}
+          {license && license.mode !== "licensed" && (
+            <p className="print-only">
+              {license.mode === "personal" ? "Personal use only, not licensed for business." : "ZEVYX trial."}
             </p>
           )}
         </div>

@@ -153,3 +153,17 @@ There is no data backfill, and both tables stay empty with `ADMIN_LOGIN=oidc`.
 
 Downgrade to `0010_upstream_credentials` drops both tables. Built-in
 administrators then can't sign in, but their memberships are kept.
+
+## 0012_license_state (release 1.3)
+
+What it changes (ADR 0017):
+- **New table `license_state`**: exactly one row, with the license key and the
+  start of the trial.
+- **New column `agents.license_priority_at`**: which agents an owner chose to
+  keep running above the limit.
+
+If any agent is active, the trial starts at the time of the migration. Otherwise
+it starts when the first agent is activated.
+
+Downgrade to `0011_local_admin_login` drops both, including the stored license
+key. Keep the email with your key.

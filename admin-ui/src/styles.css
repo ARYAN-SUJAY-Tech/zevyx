@@ -56,6 +56,7 @@ td.mono { overflow-wrap: anywhere; }
 .sidebar a:hover { color: var(--text); background: var(--raised); }
 .sidebar a.active { color: var(--text); font-weight: 650; border-left-color: var(--text); background: var(--raised); }
 .sidebar .version { margin: auto 0 0; padding: 1rem 1.1rem; color: var(--muted); font-size: 0.85rem; }
+.sidebar .version span { display: block; margin-bottom: 0.5rem; }
 .sidebar .version a { display: block; padding: 0; border: 0; background: none; text-decoration: underline; }
 .main { display: flex; flex-direction: column; min-width: 0; }
 .topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.75rem; min-height: 57px; padding: 0.5rem 1.5rem; background: var(--panel); border-bottom: 1px solid var(--line); }
@@ -132,6 +133,10 @@ button.theme svg { display: block; }
 .empty { padding: 0.5rem 0; margin: 0; }
 .error { color: var(--bad); background: var(--bad-tint); padding: 0.5rem 0.75rem; }
 .warn { color: var(--warn); }
+.notice { margin: 0 0 1.25rem; padding: 0.75rem 1rem; background: var(--panel); border: 1px solid var(--text); border-left-width: 4px; }
+.plan-name { text-transform: capitalize; }
+a.button { display: inline-block; padding: 0.46rem 0.9rem; border: 1px solid var(--text); text-decoration: none; }
+a.button.primary { background: var(--text); color: var(--panel); font-weight: 600; }
 .connect { margin: 0.75rem 0; }
 .connect pre { background: var(--panel); border: 1px solid var(--line); padding: 0.6rem; margin: 0.5rem 0; }
 button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--panel); font-weight: 600; }
@@ -187,6 +192,7 @@ summary { cursor: pointer; color: var(--muted); width: max-content; }
   .sidebar .brand { border: 0; margin: 0; }
   .sidebar a { border-left: 0; border-bottom: 3px solid transparent; padding: 0.95rem 0.7rem 0.8rem; }
   .sidebar a.active { border-bottom-color: var(--text); background: none; }
+  .sidebar .version span { margin: 0; }
   .sidebar .version { margin: 0 0 0 auto; padding: 0 1rem; white-space: nowrap; }
   .topbar, .content { padding-inline: 1rem; }
   .content { overflow-x: auto; }
@@ -203,7 +209,7 @@ summary { cursor: pointer; color: var(--muted); width: max-content; }
   @page { margin: 14mm; }
   :root { color-scheme: light !important; --bg: #fff; font-size: 12px; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .sidebar, .topbar, .no-print, .tooltip { display: none !important; }
+  .sidebar, .topbar, .notice, .no-print, .tooltip { display: none !important; }
   .shell { display: block; }
   .content { padding: 0; max-width: none; }
   .print-only { display: revert; }

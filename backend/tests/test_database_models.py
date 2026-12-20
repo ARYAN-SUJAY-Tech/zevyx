@@ -28,6 +28,7 @@ def test_phase_one_schema_registers_all_required_tables() -> None:
         "tool_permission_requirements",
         "policies",
         "audit_events",
+        "license_state",
     }
     assert set(Base.metadata.tables) == expected
 

@@ -32,7 +32,7 @@ without tying you to an agent framework.
   deny, and an explicit deny always wins. Every call is checked again.
 - **Audit before execution.** Each decision is committed before the tool
   runs; if the audit write fails, nothing runs. Search by correlation ID, or
-  export NDJSON to your SIEM.
+  export CSV for people and NDJSON for your SIEM.
 - **Tool governance.**
   - Discovered tools are untrusted proposals until an operator approves the
     exact definition, pinned by digest.
@@ -106,6 +106,7 @@ async with http, Client(streamable_http_client("https://gateway.acme.example/mcp
 - Operating it:
   - [Getting started](docs/getting-started.md)
   - [Upgrading](docs/upgrading.md), backups and going back a version
+  - [Licensing](docs/licensing.md): the trial, license keys and agent limits
   - [Configuration reference](docs/configuration.md)
   - [Operator runbook](docs/operations/runbook.md), including known
     limitations
@@ -127,20 +128,27 @@ Every plan has every feature, and there is no charge per tool call.
 
 | Plan | Active agents | Price |
 |---|---|---|
-| **Personal, development and testing** | No limit | Free |
+| **Trial** | Up to 50 | Free for 30 days |
+| **Personal**, for non-commercial use | Up to 3 | Free |
 | **Starter** | Up to 10 | $29 per month |
 | **Growth** | Up to 50 | $99 per month |
-| **Business** | More than 50, or several organizations | From $299 per month: [contact us](mailto:aryan.sujay.office@gmail.com) |
+| **Business** | More than 50, or running it for your clients | From $299 per month |
 
-- **Businesses get a 30-day free trial** in production, with no sign-up. After
-  that, production use needs a paid plan.
+- **The trial needs no sign-up.** It starts with your first active agent.
+- An *active agent* is one agent identity that is switched on in ZEVYX, however
+  many calls it makes. Use as many of your own organizations as you like.
+- **When a trial or license ends**, you have 14 days to add a license. After
+  that, 3 agents of your choice keep running, for personal use, and calls from
+  the others are refused. Nothing is deleted, and a license starts them again at
+  once.
+- **Nothing is sent to us.** The gateway checks your license key on your own
+  server.
 - These are launch prices. If you subscribe now, you keep your price.
-- Offering the gateway to third parties as a hosted service needs a separate
-  agreement.
 
 **To subscribe or ask a question,** email
 [aryan.sujay.office@gmail.com](mailto:aryan.sujay.office@gmail.com) with your
-company name and roughly how many agents you run.
+company name and roughly how many agents you run. You get a key by email and
+paste it on the console's License page. Details: [Licensing](docs/licensing.md).
 
 ## Security
 

@@ -3,7 +3,8 @@
 **Operators start with [Getting started](getting-started.md)** and, on
 Kubernetes, [Deploying with Helm](deploy-kubernetes.md). The web console is
 set up with [Admin console](admin-ui.md). New versions:
-[Upgrading](upgrading.md).
+[Upgrading](upgrading.md). Trial, license keys
+and agent limits: [Licensing](licensing.md).
 
 Licensing: [LICENSE](../LICENSE). Release history: [CHANGELOG](../CHANGELOG.md).
 Vulnerability reports: [SECURITY.md](../SECURITY.md). Contributors:
@@ -43,3 +44,4 @@ Admin web console: [ADR 0012](adr/0012-admin-web-ui.md), and its reports:
 Product name: [ADR 0014](adr/0014-product-name.md) and
 [ADR 0016](adr/0016-repository-and-image-name.md).
 Built-in administrator sign-in: [ADR 0013](adr/0013-built-in-admin-sign-in.md).
+License keys and agent limits: [ADR 0017](adr/0017-license-keys-and-agent-limits.md).

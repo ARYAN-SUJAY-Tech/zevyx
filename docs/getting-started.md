@@ -265,7 +265,7 @@ same to them.
 ```http
 GET /api/v1/audit-events?correlation_id=<id from a tool result>
 GET /api/v1/audit-events?event_type=tool.&outcome=unknown
-GET /api/v1/audit-events/export?since=2026-12-01T00:00:00Z     (NDJSON, for your SIEM)
+GET /api/v1/audit-events/export?since=2026-12-01T00:00:00Z     (NDJSON, for your SIEM; add &format=csv for a spreadsheet)
 ```
 
 Operational alerts are listed in [operations/runbook.md](operations/runbook.md).

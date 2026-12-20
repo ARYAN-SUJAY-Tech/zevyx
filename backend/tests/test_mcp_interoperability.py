@@ -20,6 +20,7 @@ import subprocess
 import sys
 import uuid
 from collections.abc import AsyncIterator
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -28,6 +29,7 @@ from typing import Any
 import httpx2
 import pytest
 import uvicorn
+from conftest import license_key
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 from mcp.shared.exceptions import MCPError
@@ -93,6 +95,22 @@ def _alembic(*args: str) -> None:
         capture_output=True,
         text=True,
     )
+    if args == ("upgrade", "head"):
+        # In a thread: some tests migrate from inside a running event loop.
+        with ThreadPoolExecutor(1) as pool:
+            pool.submit(asyncio.run, set_license(license_key())).result()
+
+
+async def set_license(key: str | None, trial_started_at: datetime | None = None) -> None:
+    """The shared test database holds far more agents than a trial allows."""
+    assert TEST_DATABASE_URL is not None
+    database_engine = create_async_engine(TEST_DATABASE_URL)
+    async with database_engine.begin() as connection:
+        await connection.execute(
+            text("UPDATE license_state SET license_key = :key, trial_started_at = :trial"),
+            {"key": key, "trial": trial_started_at},
+        )
+    await database_engine.dispose()
 
 
 @pytest.fixture(scope="module", autouse=True)

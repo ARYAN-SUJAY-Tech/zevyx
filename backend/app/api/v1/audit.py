@@ -2,8 +2,8 @@
 
 ``GET /api/v1/audit-events`` searches the organization's append-only audit
 trail with filters and an opaque, tenant- and caller-bound cursor (newest
-first). ``GET /api/v1/audit-events/export`` streams NDJSON for a bounded
-time window, for SIEM ingestion (Splunk, Datadog, Elastic, …).
+first). ``GET /api/v1/audit-events/export`` streams a bounded time window: NDJSON
+for SIEM ingestion (Splunk, Datadog, Elastic, …), or CSV for people.
 ``GET /api/v1/audit-events/summary`` counts the same rows for the Reports page
 (ADR 0015): nothing is stored twice, so a report always matches the trail.
 
@@ -15,11 +15,13 @@ audit row (they change nothing).
 
 from __future__ import annotations
 
+import csv
+import io
 import json
 import uuid
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Iterable
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import StreamingResponse
@@ -29,10 +31,11 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.auth.admin import require_admin_roles
 from app.auth.principals import AdminPrincipal
 from app.core.config import Settings, get_settings
-from app.database.models import Agent, AuditEvent, Tool
+from app.database.models import AdminUser, Agent, AuditEvent, Tool
 from app.database.session import get_db_session
 from app.governance.common import READ_ROLES, GovernanceError
 from app.mcp_gateway.cursors import CursorCodec, InvalidCursorError
+from app.reasons import explain
 
 router = APIRouter(prefix="/api/v1/audit-events", tags=["audit"])
 
@@ -191,15 +194,95 @@ async def search(
     return {"data": {"items": [serialize(row) for row in rows], "next_cursor": next_cursor}}
 
 
+CSV_COLUMNS = (
+    "time_utc",
+    "event",
+    "result",
+    "explanation",
+    "reason_code",
+    "agent",
+    "tool",
+    "administrator",
+    "note",
+    "requested_tool",
+    "resource_type",
+    "correlation_id",
+)
+
+
+def _csv_cell(value: Any) -> str:
+    """Names and notes are untrusted: a spreadsheet must not run one as a formula."""
+    text = "" if value is None else str(value)
+    return f"'{text}" if text.startswith(("=", "+", "-", "@", "\t", "\r")) else text
+
+
+def _csv_lines(rows: Iterable[Iterable[Any]]) -> bytes:
+    buffer = io.StringIO()
+    csv.writer(buffer).writerows([_csv_cell(value) for value in row] for row in rows)
+    return buffer.getvalue().encode()
+
+
+async def _csv_batch(
+    session: AsyncSession, organization_id: uuid.UUID, batch: list[AuditEvent]
+) -> bytes:
+    async def names(id_column: Any, name_column: Any, ids: set[Any], *where: Any) -> dict[Any, str]:
+        ids.discard(None)
+        if not ids:
+            return {}
+        rows = await session.execute(
+            select(id_column, name_column).where(id_column.in_(ids), *where)
+        )
+        return {key: name for key, name in rows.all() if name}
+
+    agents = await names(
+        Agent.id,
+        Agent.name,
+        {event.agent_id for event in batch},
+        Agent.organization_id == organization_id,
+    )
+    tools = await names(
+        Tool.id,
+        Tool.public_name,
+        {event.tool_id for event in batch},
+        Tool.organization_id == organization_id,
+    )
+    # Actors of this organization's own events, so no other tenant's accounts.
+    administrators = await names(
+        AdminUser.id,
+        AdminUser.email,
+        {event.actor_id for event in batch if event.actor_type == "admin"},
+    )
+    return _csv_lines(
+        (
+            event.occurred_at.astimezone(UTC).strftime("%Y-%m-%d %H:%M:%S"),
+            event.event_type,
+            event.outcome,
+            explain(event.reason_code),
+            event.reason_code,
+            agents.get(event.agent_id, event.agent_id),
+            tools.get(event.tool_id, event.tool_id),
+            administrators.get(event.actor_id, event.actor_id)
+            if event.actor_type == "admin"
+            else None,
+            event.metadata_json.get("reason"),
+            event.metadata_json.get("requested_tool"),
+            event.resource_type,
+            event.correlation_id,
+        )
+        for event in batch
+    )
+
+
 @router.get("/export")
 async def export(
     request: Request,
     since: datetime,
     until: datetime | None = None,
     event_type: str | None = Query(default=None, max_length=100),
+    format: Literal["ndjson", "csv"] = "ndjson",
     principal: AdminPrincipal = Depends(require_admin_roles("owner", "admin", "auditor")),
 ) -> StreamingResponse:
-    """Stream the window ``[since, until)`` oldest-first as NDJSON (≤ 31 days)."""
+    """Stream the window ``[since, until)`` oldest-first as NDJSON or CSV (≤ 31 days)."""
     start = _aware(since, "since")
     assert start is not None
     end = _aware(until, "until") or datetime.now(UTC)
@@ -224,6 +307,9 @@ async def export(
     async def lines() -> AsyncIterator[bytes]:
         sent = 0
         position: tuple[datetime, uuid.UUID] | None = None
+        if format == "csv":
+            # The byte order mark makes spreadsheets read names as UTF-8.
+            yield b"\xef\xbb\xbf" + _csv_lines([CSV_COLUMNS])
         async with factory() as session:
             while sent < MAX_EXPORT_ROWS:
                 statement = select(AuditEvent).where(*clauses)
@@ -248,17 +334,22 @@ async def export(
                 )
                 if not batch:
                     return
-                for event in batch:
+                if format == "csv":
+                    yield await _csv_batch(session, principal.organization_id, batch)
+                for event in batch if format == "ndjson" else ():
                     yield (json.dumps(serialize(event), separators=(",", ":")) + "\n").encode()
                 sent += len(batch)
                 position = (batch[-1].occurred_at, batch[-1].id)
         # Truncated at MAX_EXPORT_ROWS: a final marker tells the consumer to narrow the window.
+        if format == "csv":
+            yield _csv_lines([[f"Stopped after {MAX_EXPORT_ROWS} rows: choose a later start"]])
+            return
         yield (json.dumps({"truncated": True, "max_rows": MAX_EXPORT_ROWS}) + "\n").encode()
 
-    filename = f"audit-{start.date()}-{end.date()}.ndjson"
+    filename = f"audit-{start.date()}-{end.date()}.{format}"
     return StreamingResponse(
         lines(),
-        media_type="application/x-ndjson",
+        media_type="text/csv" if format == "csv" else "application/x-ndjson",
         headers={
             "Content-Disposition": f'attachment; filename="{filename}"',
             "Cache-Control": "no-store",

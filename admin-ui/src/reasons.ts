@@ -16,6 +16,7 @@ const REASONS: Record<string, string> = {
   TOOL_NOT_AVAILABLE: "Blocked: the tool is not available",
   UPSTREAM_DISABLED: "Blocked: the tool's server is disabled",
   PRINCIPAL_INACTIVE_OR_CREDENTIAL_INVALID: "Blocked: the agent or its credential is no longer active",
+  AGENT_PAUSED_BY_LICENSE: "Blocked: this agent is paused because the plan's agent limit is reached",
   // What happened to an allowed call
   DISPATCHED: "Sent to the tool",
   UPSTREAM_COMPLETED: "The tool answered",
@@ -33,6 +34,13 @@ const REASONS: Record<string, string> = {
   TOOL_VERSION_ACTIVATED: "The version went live",
   TOOL_VERSION_ROLLBACK: "An earlier version was restored",
   TOO_MANY_FAILED_LOGINS: "Locked after too many wrong passwords",
+  // License and limits
+  AGENT_LIMIT_REACHED: "Your plan's agent limit is reached. Disable an agent you no longer need, or add a license on the License page",
+  LICENSE_KEY_INVALID: "This is not a valid ZEVYX license key. Copy the whole key from the email, starting with zevyx-",
+  LICENSE_KEY_EXPIRED: "This license key has already expired. Ask for a new one",
+  LICENSE_WOULD_PAUSE_AGENTS: "This license allows fewer agents than are active now, so some would be paused",
+  INSTALLATION_OWNER_REQUIRED: "Only someone who owns every organization in this installation can do this",
+  INVALID_EXPORT_WINDOW: "Choose a start date within the last 31 days",
   // Review flags
   DEFINITION_DRIFT: "The tool changed after it was approved",
   INSTRUCTION_OVERRIDE: "Tries to override the AI's instructions",
