@@ -152,17 +152,18 @@ def test_owner_onboards_and_operator_approves(console) -> None:
     owner.get_by_label(re.compile("Resource type")).fill("invoice")
     owner.get_by_label(re.compile("JSON Pointer")).fill("/invoice_id")
     owner.get_by_label("Reason").fill("Expose invoice reads")
-    owner.get_by_role("button", name=re.compile("Propose version")).click()
+    owner.get_by_role("button", name="Accept and continue").click()
     expect(owner.get_by_role("heading", name=re.compile(f"billing.read_{RUN}"))).to_be_visible()
     tool_url = owner.url
     expect(owner.get_by_role("row", name=re.compile("proposed"))).to_be_visible()
+
+    expect(owner.get_by_text("Step 2 of 3")).to_be_visible()  # opened for review
 
     operator = console("operator").page
     expect(operator.get_by_role("link", name="Team")).to_have_count(0)
     operator.goto("/admin/upstreams")
     expect(operator.get_by_role("heading", name="Register a server")).to_have_count(0)
     operator.goto(tool_url)
-    operator.get_by_role("button", name="Review").click()
     expect(operator.get_by_role("button", name="Approve", exact=True)).to_be_disabled()
     operator.get_by_label(re.compile("I reviewed definition")).check()
     submit_reason(operator, "Approve", "Reviewed diff and flags")
@@ -170,6 +171,39 @@ def test_owner_onboards_and_operator_approves(console) -> None:
     submit_reason(operator, "Activate", "Release")  # the version row stays expanded
     expect(operator.locator("h1 .badge")).to_have_text("active")
     expect(operator.get_by_role("row", name=re.compile(r"^1\s+active"))).to_be_visible()
+
+
+def test_changed_tool_is_accepted_again_with_its_access_rules(console) -> None:
+    try:
+        httpx.post(f"{UPSTREAM}/_control/drift")
+        owner = console("owner").page
+        owner.goto("/admin/upstreams")
+        owner.get_by_role("link", name=f"billing-{RUN}").click()
+        owner.get_by_role("button", name="Discover tools now").click()
+        owner.get_by_role("link", name="Review proposals →").click()
+        owner.get_by_role("row").filter(has_text="changed after it was approved").get_by_role(
+            "link", name="invoice_read"
+        ).click()
+        expect(owner.get_by_text("This definition has warnings.")).to_be_visible()
+        expect(owner.get_by_role("button", name="Reject", exact=True)).to_be_visible()
+        # The rules come from the version in use; nobody has to retype them.
+        expect(owner.get_by_label("Operation name")).to_have_value("invoice.read")
+        expect(owner.get_by_label(re.compile("Resource type"))).to_have_value("invoice")
+        expect(owner.get_by_label(re.compile("JSON Pointer"))).to_have_value("/invoice_id")
+        owner.get_by_label("Reason").fill("Vendor confirmed the change")
+        owner.get_by_role("button", name="Accept and continue").click()
+
+        operator = console("operator").page
+        expect(owner.get_by_text("Step 2 of 3")).to_be_visible()
+        operator.goto(owner.url)
+        operator.get_by_label(re.compile("I reviewed definition")).check()
+        submit_reason(operator, "Approve", "Reviewed the change")
+        expect(operator.get_by_text("Step 3 of 3")).to_be_visible()
+        submit_reason(operator, "Activate", "Back in service")
+        expect(operator.get_by_role("row", name=re.compile(r"^2\s+active"))).to_be_visible()
+        expect(operator.locator("h1 .badge")).to_have_text("active")
+    finally:
+        httpx.post(f"{UPSTREAM}/_control/reset")
 
 
 def test_auditor_is_read_only_but_sees_everything(console) -> None:

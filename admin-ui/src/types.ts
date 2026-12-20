@@ -88,6 +88,7 @@ export interface Version {
   approved_by_admin_membership_id: string | null;
   created_at: string;
   diff_against_active?: DiffEntry[] | null;
+  access?: { permission_code: string; resource_type: string } | null;
 }
 
 export interface Agent {

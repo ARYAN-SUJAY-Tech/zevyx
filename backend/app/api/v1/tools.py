@@ -462,6 +462,24 @@ async def get_version(
         if active is not None and active.id != version.id
         else None
     )
+    # The permission and resource type belong to the tool's operation, not the version.
+    requirement = (
+        await session.execute(
+            select(Permission.code, ToolPermissionRequirement.resource_type)
+            .join(Permission, Permission.id == ToolPermissionRequirement.permission_id)
+            .where(
+                ToolPermissionRequirement.organization_id == principal.organization_id,
+                ToolPermissionRequirement.tool_id == tool.id,
+                ToolPermissionRequirement.operation
+                == version.configuration.get("authorization", {}).get("operation"),
+            )
+        )
+    ).first()
+    data["access"] = (
+        {"permission_code": requirement[0], "resource_type": requirement[1]}
+        if requirement is not None
+        else None
+    )
     return {"data": data}
 
 

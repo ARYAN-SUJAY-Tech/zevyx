@@ -1081,3 +1081,12 @@ async def test_runtime_uses_pinned_description_not_live_upstream_text(env):
         (tool,) = (await client.list_tools()).tools
     assert tool.description == "Read one invoice by ID."
     assert gateway_server.MSG_NOT_AVAILABLE  # module import sanity
+
+
+async def test_version_detail_returns_the_access_rule_for_a_later_review(env):
+    o = await onboard(env)
+    path = f"/api/v1/tools/{o.tool_id}/versions/{o.version_id}"
+    version = ok(await env.call(o.owner, "GET", path))
+    assert version["access"] == {"permission_code": "tool.invoke", "resource_type": "invoice"}
+    stranger = await env.admin(await env.organization(), "owner")
+    assert (await env.call(stranger, "GET", path)).status_code == 404

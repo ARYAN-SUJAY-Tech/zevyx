@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import { Badge, Empty, ErrorBanner, Json, ReasonAction, Section, Time, Untrusted, useLoad, Reason } from "../components";
 import { can } from "../roles";
@@ -65,7 +65,7 @@ export function ToolDetail() {
     ]);
     return { tool: tool.data, versions: versions.data.items };
   }, [id, current.organization.id]);
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(useSearchParams()[0].get("review"));
 
   if (error) return <ErrorBanner error={error} />;
   if (!data) return <p>Loading…</p>;
@@ -118,7 +118,7 @@ export function ToolDetail() {
 
       <Section title="Versions">
         {versions.length === 0 ? (
-          <Empty>No versions. Propose one from a proposal.</Empty>
+          <Empty>No versions yet. Accept one of this tool's <Link to="/proposals">proposals</Link>.</Empty>
         ) : (
           <table>
             <thead>
@@ -210,6 +210,10 @@ function VersionRow({
                 <Json value={detail.data.input_schema} />
               </>
             )}
+            {version.state === "proposed" && (
+              <p>Step 2 of 3. Check the definition above, then approve it. Agents can't use it yet.</p>
+            )}
+            {version.state === "approved" && <p>Step 3 of 3. Activate it to let agents with a grant use it.</p>}
             <div className="row">
               {can.approve(current.role) && version.state === "proposed" && version.definition_digest && (
                 <>

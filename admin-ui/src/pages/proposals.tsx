@@ -5,7 +5,7 @@ import { Badge, Empty, ErrorBanner, Json, ReasonAction, Section, Time, Untrusted
 import { explainReason } from "../reasons";
 import { can } from "../roles";
 import { useSession } from "../session";
-import type { DiffEntry, Page, Proposal, ProposalDetail as Detail, Tool } from "../types";
+import type { DiffEntry, Page, Proposal, ProposalDetail as Detail, Tool, Version } from "../types";
 
 const DANGER_FLAGS = new Set([
   "INSTRUCTION_OVERRIDE",
@@ -80,8 +80,8 @@ export function Proposals() {
     <>
       <h1>Tool proposals</h1>
       <p className="muted">
-        Definitions discovered from upstream servers, pinned by digest. Review flags and diffs before turning one into
-        a tool version.
+        New and changed tools found on your upstream servers. Open one to read what it says it does, then accept or
+        reject it. Agents can use nothing here until it is accepted, approved and activated.
       </p>
       <div className="row">
         {["pending", "accepted", "rejected", "all"].map((value) => (
@@ -144,12 +144,22 @@ export function ProposalDetail() {
     const tools = (await call<Page<Tool>>("GET", "/api/v1/tools")).data.items.filter(
       (tool) => tool.upstream_server_id === proposal.upstream_server_id && tool.upstream_name === proposal.upstream_name,
     );
-    return { proposal, tools };
+    // A changed tool keeps the access mapping it already has, unless someone edits it.
+    const mappings: Record<string, Mapping> = {};
+    for (const tool of tools) {
+      const versions = (await call<Page<Version>>("GET", `/api/v1/tools/${tool.id}/versions`)).data.items;
+      const latest = versions.find((version) => version.id === tool.active_version_id) ?? versions[0];
+      if (!latest) continue;
+      const { configuration, access } = (await call<Version>("GET", `/api/v1/tools/${tool.id}/versions/${latest.id}`)).data;
+      mappings[tool.id] = { ...configuration.authorization, ...access };
+    }
+    return { proposal, tools, mappings };
   }, [id, current.organization.id]);
 
   if (error) return <ErrorBanner error={error} />;
   if (!data) return <p>Loading…</p>;
-  const { proposal, tools } = data;
+  const { proposal, tools, mappings } = data;
+  const decides = can.manage(current.role);
   return (
     <>
       <p className="crumbs">
@@ -158,6 +168,17 @@ export function ProposalDetail() {
       <h1>
         {proposal.upstream_name} <Badge value={proposal.status} />
       </h1>
+      {proposal.status === "pending" && (
+        <p>
+          {decides ? (
+            <>
+              Read the definition below, then <a href="#decide">accept or reject it</a>.
+            </>
+          ) : (
+            "Waiting for an owner or admin to accept or reject it."
+          )}
+        </p>
+      )}
       <dl className="facts">
         <dt>Digest</dt>
         <dd className="mono">{proposal.definition_digest}</dd>
@@ -197,37 +218,58 @@ export function ProposalDetail() {
         </Section>
       )}
 
-      {can.manage(current.role) && proposal.status !== "rejected" && (
-        <Section title="Decide">
+      {decides && proposal.status !== "rejected" && (
+        <div id="decide">
+          <Section title={proposal.status === "pending" ? "Accept" : "Accepted: create another version"}>
+            <AcceptProposal proposal={proposal} tools={tools} mappings={mappings} />
+          </Section>
           {proposal.status === "pending" && (
-            <ReasonAction
-              label="Reject"
-              danger
-              onSubmit={async (reason) => {
-                await call("POST", `/api/v1/tool-proposals/${id}/reject`, { body: { reason } });
-                reload();
-              }}
-            />
+            <Section title="Reject">
+              <p className="muted">The tool stays unavailable to agents, and this definition is not offered again.</p>
+              <ReasonAction
+                label="Reject"
+                danger
+                onSubmit={async (reason) => {
+                  await call("POST", `/api/v1/tool-proposals/${id}/reject`, { body: { reason } });
+                  reload();
+                }}
+              />
+            </Section>
           )}
-          <ProposeVersion proposal={proposal} tools={tools} />
-        </Section>
+        </div>
       )}
     </>
   );
 }
 
-function ProposeVersion({ proposal, tools }: { proposal: Detail; tools: Tool[] }) {
+type Mapping = Record<string, string>;
+
+/** Accepting creates a proposed version. A person still approves and activates it on the tool's page. */
+function AcceptProposal({
+  proposal,
+  tools,
+  mappings,
+}: {
+  proposal: Detail;
+  tools: Tool[];
+  mappings: Record<string, Mapping>;
+}) {
   const { call } = useSession();
   const navigate = useNavigate();
+  const access = (toolId: string) => ({
+    tool_id: toolId,
+    operation: mappings[toolId]?.["operation"] ?? `${proposal.upstream_name}.call`,
+    permission_code: mappings[toolId]?.["permission_code"] ?? "tool.invoke",
+    resource_type: mappings[toolId]?.["resource_type"] ?? "",
+    resource_id_pointer: mappings[toolId]?.["resource_id_pointer"] ?? "/",
+  });
   const [form, setForm] = useState({
-    tool_id: tools[0]?.id ?? "",
+    ...access(tools[0]?.id ?? ""),
     public_name: proposal.upstream_name,
     risk_class: "standard",
-    operation: `${proposal.upstream_name}.call`,
-    resource_type: "",
-    resource_id_pointer: "/",
     reason: "",
   });
+  const dangerous = proposal.flags.some((flag) => DANGER_FLAGS.has(flag));
   const [error, setError] = useState<unknown>(null);
 
   async function submit(event: FormEvent) {
@@ -247,20 +289,20 @@ function ProposeVersion({ proposal, tools }: { proposal: Detail; tools: Tool[] }
         });
         toolId = tool.data.id;
       }
-      await call("POST", `/api/v1/tools/${toolId}/versions`, {
+      const version = await call<Version>("POST", `/api/v1/tools/${toolId}/versions`, {
         body: {
           proposal_id: proposal.id,
           definition_digest: proposal.definition_digest,
           authorization: {
             operation: form.operation,
-            permission_code: "tool.invoke",
+            permission_code: form.permission_code,
             resource_type: form.resource_type,
             resource_id_pointer: form.resource_id_pointer,
           },
           reason: form.reason,
         },
       });
-      navigate(`/tools/${toolId}`);
+      navigate(`/tools/${toolId}?review=${version.data.id}`);
     } catch (failure) {
       setError(failure);
     }
@@ -268,10 +310,16 @@ function ProposeVersion({ proposal, tools }: { proposal: Detail; tools: Tool[] }
 
   return (
     <form onSubmit={submit} className="stack">
-      <h3>Propose a tool version from this definition</h3>
+      <p className="muted">
+        Step 1 of 3. Say how access to this tool is checked. Accepting doesn't make it live: next you approve it, then
+        activate it.
+      </p>
+      {dangerous && (
+        <p className="error">This definition has warnings. Accept it only if you understand each flag above.</p>
+      )}
       <label>
         Tool
-        <select value={form.tool_id} onChange={(e) => setForm({ ...form, tool_id: e.target.value })}>
+        <select value={form.tool_id} onChange={(e) => setForm({ ...form, ...access(e.target.value) })}>
           {tools.map((tool) => (
             <option key={tool.id} value={tool.id}>
               {tool.public_name}
@@ -313,7 +361,7 @@ function ProposeVersion({ proposal, tools }: { proposal: Detail; tools: Tool[] }
         <input required maxLength={500} value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} />
       </label>
       <button type="submit" className="primary">
-        Propose version (bound to digest {proposal.definition_digest.slice(0, 12)}…)
+        {proposal.status === "pending" ? "Accept and continue" : "Create version"}
       </button>
       <ErrorBanner error={error} />
     </form>

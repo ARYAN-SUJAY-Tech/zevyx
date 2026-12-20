@@ -4,6 +4,20 @@ All notable changes are listed here. Versions follow
 [Semantic Versioning](https://semver.org/). Each section is also the release
 note on GitHub.
 
+## [1.2.2] - 2026-12-20
+
+### Changed
+- **Proposals have a clear Accept.** The page only labelled Reject; accepting
+  was a form called "Propose version". It now says Accept, and shows the three
+  steps to make a tool live: accept, approve, activate.
+- When an approved tool changes, its operation, resource type and ID location
+  are filled in from the version in use, so a review doesn't retype them.
+- Accepting a definition with serious review flags shows a warning first.
+
+### Upgrading from 1.2.1
+- No database or settings changes. `GET /tools/{id}/versions/{version_id}` also
+  returns `access`, with the permission and resource type of its operation.
+
 ## [1.2.1] - 2026-12-20
 
 ### Changed
