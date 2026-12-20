@@ -24,8 +24,8 @@ disclosure.
 
 | Version | Security fixes |
 |---|---|
-| 1.1.x (latest) | ✓ |
-| 1.0.x and earlier | ✗ (upgrade to 1.1) |
+| 1.2.x (latest) | ✓ |
+| 1.1.x and earlier | ✗ ([upgrade](docs/upgrading.md) to 1.2) |
 
 ## Scope
 

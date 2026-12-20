@@ -4,6 +4,14 @@ All notable changes are listed here. Versions follow
 [Semantic Versioning](https://semver.org/). Each section is also the release
 note on GitHub.
 
+## [Unreleased]
+
+### Added
+- The console shows the version you run, with a link to the latest release. The
+  gateway still never contacts us or checks for updates by itself.
+- [Upgrade guide](docs/upgrading.md): backing up, upgrading and going back a
+  version with Docker Compose.
+
 ## [1.2.2] - 2026-12-20
 
 ### Changed

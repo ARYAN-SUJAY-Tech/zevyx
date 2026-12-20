@@ -22,6 +22,7 @@ interface Me {
   admin_user_id: string;
   email: string | null;
   display_name: string | null;
+  gateway_version: string;
   memberships: { organization: Organization; role: string }[];
 }
 

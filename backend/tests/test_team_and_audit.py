@@ -13,6 +13,7 @@ import pytest
 from test_control_plane import Admin, apply_migrations, env, ok, onboard  # noqa: F401
 from test_mcp_interoperability import TEST_DATABASE_URL
 
+from app import __version__
 from app.database.models import AuditEvent
 
 pytestmark = pytest.mark.skipif(
@@ -298,3 +299,10 @@ async def test_audit_summary_counts_decisions_changes_and_quiet_days(env):
     assert too_wide.json()["detail"]["code"] == "INVALID_SUMMARY_WINDOW"
     naive = await summary(auditor, since="2026-12-01T00:00:00")
     assert naive.status_code == 422
+
+
+async def test_profile_reports_the_gateway_version_to_signed_in_administrators(env):
+    owner = await env.admin(await env.organization(), "owner")
+    assert ok(await env.call(owner, "GET", "/api/v1/me"))["gateway_version"] == __version__
+    anonymous = await env.http.get(f"{env.base}/api/v1/me")
+    assert anonymous.status_code == 401 and __version__ not in anonymous.text

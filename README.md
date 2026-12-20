@@ -105,6 +105,7 @@ async with http, Client(streamable_http_client("https://gateway.acme.example/mcp
 
 - Operating it:
   - [Getting started](docs/getting-started.md)
+  - [Upgrading](docs/upgrading.md), backups and going back a version
   - [Configuration reference](docs/configuration.md)
   - [Operator runbook](docs/operations/runbook.md), including known
     limitations

@@ -84,6 +84,13 @@ function Layout() {
         <NavLink to="/reports">Reports</NavLink>
         <NavLink to="/audit">Audit</NavLink>
         {can.viewTeam(current.role) && <NavLink to="/team">Team</NavLink>}
+        <p className="version">
+          Version {me.gateway_version}
+          {/* A plain link: the gateway never looks for updates by itself. */}
+          <a href="https://github.com/ARYAN-SUJAY-Tech/zevyx/releases" target="_blank" rel="noopener noreferrer">
+            See latest release
+          </a>
+        </p>
       </nav>
       <div className="main">
         <header className="topbar">

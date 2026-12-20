@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import __version__
 from app.auth.admin import get_admin_identity, get_admin_principal, require_admin_roles
 from app.auth.principals import AdminIdentity, AdminPrincipal
 from app.core.config import Settings, get_settings
@@ -100,6 +101,8 @@ async def get_me(
                 }
                 for membership, org in memberships.all()
             ],
+            # Shown in the console. Signed-in administrators only.
+            "gateway_version": __version__,
         }
     }
 

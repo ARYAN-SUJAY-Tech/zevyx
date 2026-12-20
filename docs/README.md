@@ -2,7 +2,8 @@
 
 **Operators start with [Getting started](getting-started.md)** and, on
 Kubernetes, [Deploying with Helm](deploy-kubernetes.md). The web console is
-set up with [Admin console](admin-ui.md).
+set up with [Admin console](admin-ui.md). New versions:
+[Upgrading](upgrading.md).
 
 Licensing: [LICENSE](../LICENSE). Release history: [CHANGELOG](../CHANGELOG.md).
 Vulnerability reports: [SECURITY.md](../SECURITY.md). Contributors:

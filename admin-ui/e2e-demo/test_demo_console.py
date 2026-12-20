@@ -100,6 +100,15 @@ def test_report_charts_the_demo_calls(page: Page) -> None:
     expect(page.locator(".chart svg")).to_be_visible()
 
 
+def test_console_shows_its_version_and_where_to_find_releases(page: Page) -> None:
+    sign_in(page, "demo@example.com", "demo-gateway")
+    # In view without scrolling, however long the page is.
+    expect(page.get_by_text(re.compile(r"Version \d+\.\d+\.\d+"))).to_be_in_viewport()
+    expect(page.get_by_role("link", name="See latest release")).to_have_attribute(
+        "href", re.compile("/zevyx/releases$")
+    )
+
+
 def test_chosen_theme_survives_a_reload(page: Page) -> None:
     page.emulate_media(color_scheme="light")
     sign_in(page, "demo@example.com", "demo-gateway")

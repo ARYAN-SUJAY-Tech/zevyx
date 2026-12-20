@@ -64,7 +64,8 @@ In `.env`, set:
   (`openssl rand -hex 32`), and your public host name in
   `MCP_ALLOWED_HOSTS` and `MCP_ALLOWED_ORIGINS`.
 
-Migrations run automatically before the gateway starts, and on every upgrade.
+Migrations run automatically before the gateway starts, and on every upgrade
+(see [Upgrading](upgrading.md)).
 Without HTTPS, the gateway listens on `127.0.0.1:8000` only.
 
 **HTTPS on a public server.** Point a DNS name at the server, open ports 80
