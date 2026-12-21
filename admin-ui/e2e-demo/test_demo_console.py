@@ -196,6 +196,7 @@ def approve_changed_tool(page: Page) -> None:
 
 
 def test_overview_follows_the_demo_without_a_reload(page: Page) -> None:
+    run_demo()  # recent activity is short, and the other tests' sign-ins fill it
     sign_in(page, "demo@example.com", "demo-gateway")
     alert = page.get_by_role("heading", name="Quarantined tool versions")
     decisions = page.get_by_role("row").filter(has_text="RESOURCE_SCOPE_MISMATCH")
