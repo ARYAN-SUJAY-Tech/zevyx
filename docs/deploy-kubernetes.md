@@ -84,7 +84,7 @@ notes print the exact command.
 ## 3. Install
 
 ```bash
-helm install asg oci://ghcr.io/aryan-sujay-tech/charts/ai-agent-security-gateway --version 1.3.0 \
+helm install asg oci://ghcr.io/aryan-sujay-tech/charts/ai-agent-security-gateway --version 1.3.1 \
   -n asg -f values.yaml
 # or from a checkout: helm install asg deploy/helm/ai-agent-security-gateway -n asg -f values.yaml
 kubectl -n asg rollout status deploy/asg-asg

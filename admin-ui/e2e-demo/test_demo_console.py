@@ -8,7 +8,10 @@ from __future__ import annotations
 
 import os
 import re
+import subprocess
 import uuid
+from pathlib import Path
+from typing import Any
 
 import pytest
 from playwright.sync_api import Browser, Page, expect
@@ -147,3 +150,66 @@ def test_audit_downloads_as_a_readable_table(page: Page) -> None:
     text = download.value.path().read_text(encoding="utf-8-sig")
     assert text.startswith("time_utc,event,result,explanation,")
     assert "billing-assistant" in text and "this agent's grant does not cover this item" in text
+
+
+def run_demo(*scene: str) -> str:
+    """Run the same command as the README. Fails if the demo does."""
+    done = subprocess.run(
+        ["docker", "compose", "-f", "compose.demo.yaml", "run", "--rm", "demo", *scene],
+        cwd=Path(__file__).resolve().parents[2],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+    return done.stdout
+
+
+def approve_changed_tool(page: Page) -> None:
+    """Approve the newest definition through the API, as an owner."""
+
+    def api(method: str, path: str, body: Any = None) -> Any:
+        response = page.request.fetch(f"/api/v1{path}", method=method, data=body, headers=headers)
+        assert response.ok, response.text()
+        return response.json()["data"]
+
+    headers: dict[str, str] = {}
+    login = {"email": "demo@example.com", "password": "demo-gateway"}
+    headers["Authorization"] = f"Bearer {api('POST', '/auth/local/login', login)['token']}"
+    headers["X-Organization-ID"] = api("GET", "/organizations")["items"][0]["id"]
+    tools = api("GET", "/tools")["items"]
+    tool = next(item for item in tools if item["public_name"] == "billing.invoice_read")
+    proposals = api("GET", "/tool-proposals?status=pending")["items"]
+    proposal = next(item for item in proposals if item["upstream_name"] == "invoice_read")
+    digest = {"definition_digest": proposal["definition_digest"], "reason": "Reviewed"}
+    authorization = {
+        "operation": "invoice.read",
+        "permission_code": "tool.invoke",
+        "resource_type": "invoice",
+        "resource_id_pointer": "/invoice_id",
+    }
+    versions = f"/tools/{tool['id']}/versions"
+    body = {**digest, "proposal_id": proposal["id"], "authorization": authorization}
+    version = api("POST", versions, body)
+    api("POST", f"{versions}/{version['id']}/approve", digest)
+    api("POST", f"{versions}/{version['id']}/activate", {"reason": "Go live"})
+
+
+def test_overview_follows_the_demo_without_a_reload(page: Page) -> None:
+    sign_in(page, "demo@example.com", "demo-gateway")
+    alert = page.get_by_role("heading", name="Quarantined tool versions")
+    decisions = page.get_by_role("row").filter(has_text="RESOURCE_SCOPE_MISMATCH")
+    expect(decisions.first).to_be_visible()
+    expect(alert).to_be_hidden()
+    before = decisions.first.inner_text()
+
+    run_demo()
+    expect(decisions.first).not_to_have_text(before, timeout=25_000, use_inner_text=True)
+
+    # Twice: the scene must also work after a changed tool was approved.
+    for _ in range(2):
+        assert "Change detected" in run_demo("rug-pull")
+        expect(alert).to_be_visible(timeout=25_000)
+        expect(page.locator(".chart path.review").first).to_be_visible()
+        approve_changed_tool(page)
+        expect(alert).to_be_hidden(timeout=25_000)

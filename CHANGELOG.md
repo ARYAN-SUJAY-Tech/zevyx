@@ -4,6 +4,18 @@ All notable changes are listed here. Versions follow
 [Semantic Versioning](https://semver.org/). Each section is also the release
 note on GitHub.
 
+## [1.3.1] - 2026-12-21
+
+### Fixed
+- The Overview and Reports pages now update by themselves: when you return to
+  the page, and every 15 seconds while you use it. Before, new requests appeared
+  only after a reload. A page left alone for 15 minutes stops updating until you
+  come back.
+- The Overview no longer says that a changed tool is blocked after you have
+  approved its new version. The audit trail still shows what happened.
+- Demo: `rug-pull` works again after you approve the changed tool. Before, it
+  stopped with "the changed tool should be quarantined".
+
 ## [1.3.0] - 2026-12-20
 
 ### Changed

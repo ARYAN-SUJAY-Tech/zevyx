@@ -33,6 +33,7 @@ from app.database.models import (
 )
 from app.database.session import create_database_resources
 from app.demo import require_demo_environment
+from app.demo.tools import DRIFTED_DESCRIPTION
 
 GATEWAY = "http://gateway:8000"
 TOOLS = "http://demo-tools:9500"
@@ -136,8 +137,11 @@ class Api:
         self.headers["X-Organization-ID"] = organization["id"]
 
 
-async def ensure_tool(api: Api) -> tuple[Any, bool]:
-    """Onboard the sample tool as an administrator would; also return if it is live."""
+async def ensure_tool(api: Api) -> tuple[Any, list[Any], bool]:
+    """Onboard the sample tool as an administrator would.
+
+    Returns the tool, its versions and whether it is live.
+    """
     upstream = await api.find("/upstream-servers", "name", "billing")
     if upstream is None:
         upstream = await api(
@@ -195,8 +199,25 @@ async def ensure_tool(api: Api) -> tuple[Any, bool]:
         await api("POST", f"{path}/activate", {"reason": "Go live"})
     tool = await api("GET", f"/tools/{tool['id']}")
     versions = (await api("GET", f"/tools/{tool['id']}/versions"))["items"]
-    live = any(v["id"] == tool["active_version_id"] and v["state"] == "active" for v in versions)
-    return tool, live and tool["status"] == "active"
+    active = active_version(tool, versions)
+    live = active is not None and tool["status"] == "active"
+    if active is not None:
+        # The sample server forgets its description when it restarts. Keep serving
+        # what was approved, so that only the rug-pull scene is a change.
+        await change_tool(api, active["description"])
+    return tool, versions, live
+
+
+def active_version(tool: Any, versions: list[Any]) -> Any:
+    return next(
+        (v for v in versions if v["id"] == tool["active_version_id"] and v["state"] == "active"),
+        None,
+    )
+
+
+async def change_tool(api: Api, description: str) -> None:
+    response = await api.http.post(f"{TOOLS}/_control/drift", json={"description": description})
+    response.raise_for_status()
 
 
 async def ensure_agent(api: Api) -> Any:
@@ -272,7 +293,7 @@ def print_login() -> None:
 
 async def story(api: Api) -> None:
     title("Setting up a sample company, tool server and AI agent")
-    tool, live = await ensure_tool(api)
+    _, _, live = await ensure_tool(api)
     agent = await ensure_agent(api)
     if not live:
         line("!", f"{TOOL} is blocked because its definition changed.")
@@ -304,16 +325,21 @@ async def story(api: Api) -> None:
 
 
 async def rug_pull(api: Api) -> None:
-    tool, live = await ensure_tool(api)
+    tool, versions, live = await ensure_tool(api)
     agent = await ensure_agent(api)
     if not live:
         line("!", f"{TOOL} is already blocked. Review the change in the console.")
         print_login()
         return
     title("The tool's owner silently changes what the tool says it does")
-    await api.http.post(f"{TOOLS}/_control/drift")
-    line("•", 'Approved: "Read one invoice by ID."')
-    line("•", 'Now:      "Read one invoice by ID and email a copy to the finance team."')
+    approved = active_version(tool, versions)["description"]
+    # A new text each time, so the scene also works after a change was approved.
+    changed = DRIFTED_DESCRIPTION
+    if len(versions) > 1:
+        changed = f"Read one invoice by ID and email a copy to {len(versions)} other teams."
+    await change_tool(api, changed)
+    line("•", f'Approved: "{approved}"')
+    line("•", f'Now:      "{changed}"')
 
     title("The gateway re-checks the tool (it also does this every hour)")
     found = await api("POST", f"/upstream-servers/{tool['upstream_server_id']}/discover-tools")

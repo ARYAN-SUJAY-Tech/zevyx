@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { ApiError } from "./api";
 import { explainReason } from "./reasons";
@@ -59,21 +59,82 @@ export function Time({ value }: { value: string | null | undefined }) {
   return <time dateTime={value} title={value}>{date.toLocaleString()}</time>;
 }
 
-/** Load data with an explicit reload function and error/loading state. */
-export function useLoad<T>(loader: () => Promise<T>, deps: unknown[]) {
+const REFRESH_MS = 15_000;
+const UNATTENDED_MS = 15 * 60_000;
+
+/**
+ * Call `refresh` when the reader comes back to the page, and regularly while it
+ * is in view. An unattended page stops, so that it can never keep a
+ * single sign-on session going by itself.
+ */
+function useAutoRefresh(refresh: () => void, enabled: boolean) {
+  useEffect(() => {
+    if (!enabled) return;
+    let lastInput = Date.now();
+    const onInput = () => {
+      lastInput = Date.now();
+    };
+    const onReturn = () => {
+      if (document.visibilityState !== "visible") return;
+      onInput();
+      refresh();
+    };
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible" && Date.now() - lastInput < UNATTENDED_MS) refresh();
+    }, REFRESH_MS);
+    const inputs = ["pointermove", "pointerdown", "keydown", "wheel"] as const;
+    for (const name of inputs) window.addEventListener(name, onInput, { passive: true });
+    window.addEventListener("focus", onReturn);
+    document.addEventListener("visibilitychange", onReturn);
+    return () => {
+      window.clearInterval(timer);
+      for (const name of inputs) window.removeEventListener(name, onInput);
+      window.removeEventListener("focus", onReturn);
+      document.removeEventListener("visibilitychange", onReturn);
+    };
+  }, [refresh, enabled]);
+}
+
+/**
+ * Load data with an explicit reload function and error/loading state. With
+ * `live`, it also stays up to date by itself, without a loading state.
+ */
+export function useLoad<T>(loader: () => Promise<T>, deps: unknown[], { live = false } = {}) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [loading, setLoading] = useState(true);
   const load = useCallback(loader, deps);
+  // Only the newest request may change the page: an older answer can arrive later.
+  const newest = useRef(0);
+  const busy = useRef(false);
+  const run = useCallback(() => {
+    const id = ++newest.current;
+    busy.current = true;
+    load()
+      .then((value) => {
+        if (id !== newest.current) return;
+        setData(value);
+        setError(null);
+      })
+      .catch((failure: unknown) => {
+        if (id === newest.current) setError(failure);
+      })
+      .finally(() => {
+        if (id !== newest.current) return;
+        busy.current = false;
+        setLoading(false);
+      });
+  }, [load]);
   const reload = useCallback(() => {
     setLoading(true);
     setError(null);
-    load()
-      .then(setData)
-      .catch(setError)
-      .finally(() => setLoading(false));
-  }, [load]);
+    run();
+  }, [run]);
+  const refresh = useCallback(() => {
+    if (!busy.current) run();
+  }, [run]);
   useEffect(reload, [reload]);
+  useAutoRefresh(refresh, live);
   return { data, error, loading, reload };
 }
 

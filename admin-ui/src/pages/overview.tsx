@@ -14,7 +14,7 @@ export function Overview() {
       call<Page<Tool>>("GET", "/api/v1/tools"),
       call<Page<Proposal>>("GET", "/api/v1/tool-proposals?status=pending"),
       call<Page<AuditEvent>>("GET", "/api/v1/audit-events?limit=12"),
-      call<Page<AuditEvent>>("GET", "/api/v1/audit-events?event_type=tool.version.quarantined&limit=5"),
+      call<Page<AuditEvent>>("GET", "/api/v1/audit-events?event_type=tool.version.quarantined&limit=50"),
       call<Page<AuditEvent>>("GET", "/api/v1/audit-events?event_type=tool.execution&outcome=unknown&limit=5"),
       call<Summary>("GET", `/api/v1/audit-events/summary?since=${encodeURIComponent(rangeStart(7))}`),
     ]);
@@ -23,11 +23,15 @@ export function Overview() {
       tools: tools.data.items,
       pending: pending.data.items,
       recent: recent.data.items,
-      quarantined: quarantined.data.items,
+      // Once another version is live, the alert is over. The audit trail keeps it.
+      quarantined: quarantined.data.items.filter((event) => {
+        const tool = tools.data.items.find((item) => item.id === event.tool_id);
+        return !tool || tool.active_version_id === event.tool_version_id;
+      }),
       unknown: unknown.data.items,
       week: week.data,
     };
-  }, [current.organization.id]);
+  }, [current.organization.id], { live: true });
 
   if (error) return <ErrorBanner error={error} />;
   if (!data) return <p>Loading…</p>;
@@ -50,7 +54,7 @@ export function Overview() {
         </Link>
         <Link to="/audit?event_type=tool.version.quarantined" className={`stat ${data.quarantined.length ? "alarm" : ""}`}>
           <strong>{data.quarantined.length}</strong>
-          <span>recent quarantines</span>
+          <span>tools blocked by a change</span>
         </Link>
         <Link to="/audit?event_type=tool.execution&outcome=unknown" className={`stat ${data.unknown.length ? "attention" : ""}`}>
           <strong>{data.unknown.length}</strong>

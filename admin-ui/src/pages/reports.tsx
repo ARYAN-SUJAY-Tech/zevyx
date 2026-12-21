@@ -60,6 +60,7 @@ export function Reports() {
         )
       ).data,
     [current.organization.id, range.id],
+    { live: true },
   );
 
   return (
