@@ -45,6 +45,7 @@ h3 { font-size: 1.25rem; line-height: 1.25; font-weight: 650; font-stretch: 108%
 section { padding-block: clamp(72px, 10vw, 136px); }
 section + section { border-top: 1px solid var(--line); }
 .soft { color: var(--soft); max-width: 60ch; }
+.demo-video { display: block; width: 100%; height: auto; margin-top: clamp(32px, 5vw, 56px); background: #090b09; border: 1px solid var(--line); }
 .button { font: inherit; font-weight: 650; display: inline-block; padding: 13px 22px; background: var(--ok-fill); color: var(--on-fill); text-decoration: none; }
 .button:hover { background: var(--ink); color: var(--bg); }
 .button.quiet { background: none; color: inherit; box-shadow: inset 0 0 0 1px var(--line); }
