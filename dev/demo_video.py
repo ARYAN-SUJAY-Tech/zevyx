@@ -225,7 +225,7 @@ class Film:
             self.js("(h) => stage.line(h)", f"<b>{text}</b>" if heading else text)
             self.wait(pause)
 
-    def save(self, target: Path) -> None:
+    def save(self, target: Path, size: tuple[int, int] = (1920, 1080)) -> None:
         self.cdp.send("Page.stopScreencast")
         end = time.time()
         first = self.frames[0][0]
@@ -240,7 +240,12 @@ class Film:
         subprocess.run(
             [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error"]
             + ["-f", "concat", "-safe", "0", "-i", str(index), "-t", f"{end - first:.2f}"]
-            + ["-vf", "fps=30,scale=1920:1080:out_range=tv,format=yuv420p", "-c:v", "libx264"]
+            + [
+                "-vf",
+                f"fps=30,scale={size[0]}:{size[1]}:out_range=tv,format=yuv420p",
+                "-c:v",
+                "libx264",
+            ]
             + ["-crf", "18", "-preset", "slow", "-movflags", "+faststart", str(target)],
             check=True,
         )
