@@ -55,7 +55,8 @@ without tying you to an agent framework.
 
 ## Try it in a few minutes
 
-[Watch the 90-second demo video](https://aryan-sujay-tech.github.io/zevyx/#video) first if you like.
+Watch the [one-minute story](https://aryan-sujay-tech.github.io/zevyx/#story) or the
+[90-second demo](https://aryan-sujay-tech.github.io/zevyx/#video) first if you like.
 
 You need only [Docker](https://docs.docker.com/get-started/get-docker/):
 
